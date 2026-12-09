@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BUETian Tuition — Tuition offers for BUET students, zero media fee</title>
+  <meta name="description" content="A student-run tuition board where guardians post directly and verified BUET students apply — with no media fee. Front-end demo prototype." />
+  <meta name="theme-color" content="#111418" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=3" />
+</head>
+<body>
+  <div class="demo-strip" role="note">
+    <span class="dot"></span>
+    Demo prototype — every post, name and message here is fictional. Nothing is saved to a server.
+    <button class="link-btn" data-action="reset-demo" data-idea="Restores all demo data to its original state. Your changes are kept only in this browser (localStorage).">Reset demo</button>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#/" class="brand" aria-label="BUETian Tuition home" data-idea="Logo: a tutor (the green dot) above an open book. Clicking returns to the home page.">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="10" fill="currentColor"/>
+          <circle cx="20" cy="11.6" r="3.7" fill="#2FB58A"/>
+          <path d="M8.5 18.2c4-1.1 8-.3 11.5 2.3v12c-3.5-2.6-7.5-3.4-11.5-2.3z" fill="#fff"/>
+          <path d="M31.5 18.2c-4-1.1-8-.3-11.5 2.3v12c3.5-2.6 7.5-3.4 11.5-2.3z" fill="#fff" fill-opacity=".7"/>
+        </svg>
+        <span class="brand-word"><b>BUETian</b> Tuition</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary">
+        <a href="#/tuitions" data-nav="tuitions" data-idea="Browse every tuition offer. Filter by class, medium, area, salary and tutor preference.">Tuitions</a>
+        <a href="#/post" data-nav="post" data-idea="Guardians post a tuition directly. BUETians can also relay offers they can't take.">Post a tuition</a>
+        <a href="#/dashboard" data-nav="dashboard" data-idea="Your workspace. Tutors track applications; guardians review applicants. Changes with your role.">Dashboard</a>
+        <a href="#/messages" data-nav="messages" data-idea="Direct chat between guardian and tutor. Opens only after a tutor is shortlisted, to keep inboxes spam-free.">Messages <span class="nav-badge" id="msg-badge" hidden></span></a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="idea-toggle" id="idea-toggle" data-action="toggle-idea" aria-pressed="false" title="Explain features">
+          <i data-lucide="lightbulb"></i><span>Idea</span>
+        </button>
+        <div class="notif-wrap">
+          <button class="icon-btn" data-action="toggle-notifs" aria-label="Notifications" data-idea="Notifications: shortlists, new applicants, messages and matching new posts.">
+            <i data-lucide="bell"></i><span class="notif-dot" id="notif-dot" hidden></span>
+          </button>
+          <div class="popover" id="notif-pop" hidden></div>
+        </div>
+        <div id="account-slot"></div>
+        <button class="icon-btn menu-btn" data-action="toggle-menu" aria-label="Open menu"><i data-lucide="menu"></i></button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobile-nav" hidden aria-label="Mobile">
+      <a href="#/tuitions">Tuitions</a>
+      <a href="#/post">Post a tuition</a>
+      <a href="#/dashboard">Dashboard</a>
+      <a href="#/messages">Messages</a>
+    </nav>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="brand small">
+          <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" rx="10" fill="currentColor"/>
+            <circle cx="20" cy="11.6" r="3.7" fill="#2FB58A"/>
+            <path d="M8.5 18.2c4-1.1 8-.3 11.5 2.3v12c-3.5-2.6-7.5-3.4-11.5-2.3z" fill="#fff"/>
+            <path d="M31.5 18.2c-4-1.1-8-.3-11.5 2.3v12c3.5-2.6 7.5-3.4 11.5-2.3z" fill="#fff" fill-opacity=".7"/>
+          </svg>
+          <span class="brand-word"><b>BUETian</b> Tuition</span>
+        </div>
+        <p class="muted footer-note">An independent, student-run idea. Not affiliated with or endorsed by the university administration.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#/tuitions">Tuitions</a>
+        <a href="#/post">Post a tuition</a>
+        <a href="#/" data-scroll="faq">FAQ</a>
+        <button class="link-btn" data-action="reset-demo">Reset demo data</button>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal-root" id="modal-root" hidden></div>
+  <div class="toast-root" id="toast-root" aria-live="polite"></div>
+  <div class="idea-tip" id="idea-tip" role="tooltip" hidden></div>
+
+  <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js"></script>
+  <script src="js/data.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
+</body>
+</html>
