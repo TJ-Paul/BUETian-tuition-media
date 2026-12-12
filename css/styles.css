@@ -1794,3 +1794,124 @@ body.explore-mode .site-footer { display: none; }
   .tp-bar-price .subtle { display: none; }
   .tp-bar > .btn { padding: 0 14px; }
 }
+
+/* ==========================================================
+   v12 — Guide page + attention button
+   ========================================================== */
+@property --ga { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.glow-btn {
+  --ga: 0deg; position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px 10px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--ink);
+  background: var(--surface); box-shadow: 0 6px 20px -8px rgba(15,107,82,.45); transition: transform .15s var(--ease), box-shadow .2s;
+}
+.glow-btn::before {
+  content: ""; position: absolute; inset: -2px; z-index: -1; border-radius: inherit;
+  background: conic-gradient(from var(--ga), #2FB58A, #0F6B52, #F5C451, #2FB58A); animation: glow-spin 3.2s linear infinite;
+}
+.glow-btn::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--surface); }
+.glow-btn .lucide { width: 16px; height: 16px; }
+.glow-btn .lucide:first-child { color: var(--accent); }
+.glow-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 28px -8px rgba(15,107,82,.55); }
+.glow-btn:hover .lucide:last-child { transform: translateX(2px); }
+.glow-btn .lucide:last-child { transition: transform .2s var(--ease); }
+@keyframes glow-spin { to { --ga: 360deg; } }
+.hero-guide { margin-bottom: 28px; }
+.welcome-guide { margin: -8px auto 18px; font-size: 13.5px; }
+body.idea-on .glow-btn[data-idea] { position: relative; }
+
+.guide-page { max-width: 760px; padding-top: 40px; padding-bottom: 110px; }
+.guide-hero h1 { font-size: clamp(28px, 4.4vw, 40px); letter-spacing: -0.035em; line-height: 1.08; }
+.guide-hero p { margin-top: 10px; font-size: 16px; }
+.guide-hero .eyebrow { margin-bottom: 14px; }
+.copy-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 26px 0 18px; padding: 16px 16px 16px 18px;
+  border-radius: 16px; background: var(--ink); color: #fff; box-shadow: var(--shadow);
+}
+.copy-text { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+.copy-text > .lucide { width: 22px; height: 22px; color: var(--accent-bright); flex-shrink: 0; margin-top: 1px; }
+.copy-text b { display: block; font-size: 15px; font-weight: 600; }
+.copy-text span { display: block; font-size: 13px; color: rgba(255,255,255,.7); margin-top: 2px; }
+.copy-card .copy-btn { background: #fff; color: var(--ink); flex-shrink: 0; height: 42px; }
+.copy-card .copy-btn:hover { background: #EEEEE9; }
+.copy-btn.copied, .copy-fab.copied { background: var(--accent) !important; color: #fff !important; }
+.guide-toc { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 34px; }
+.guide-toc a { font-size: 12.5px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); }
+.guide-toc a:hover { border-color: var(--ink-3); color: var(--ink); }
+.guide-body h2 { display: flex; align-items: baseline; gap: 12px; font-size: 21px; letter-spacing: -0.02em; margin: 40px 0 12px; scroll-margin-top: 80px; }
+.guide-body h2:first-of-type { margin-top: 8px; }
+.g-num { font-size: 13px; color: var(--accent); font-weight: 500; }
+.guide-body h3 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin: 20px 0 8px; }
+.guide-body > p { font-size: 16px; line-height: 1.65; color: var(--ink); }
+.guide-body p { color: var(--ink-2); line-height: 1.6; margin: 8px 0; }
+.guide-body ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.guide-body li { position: relative; padding-left: 18px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+.guide-body li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-bright); }
+.guide-body li b { color: var(--ink); font-weight: 600; }
+.guide-end { margin-top: 48px; padding: 28px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); text-align: center; }
+.guide-end h2 { font-size: 22px; letter-spacing: -0.02em; }
+.guide-end p { margin-top: 6px; }
+.copy-fab {
+  position: fixed; right: 24px; bottom: 24px; z-index: 45; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px;
+  border-radius: 999px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; box-shadow: var(--shadow-lg);
+}
+.copy-fab .lucide { width: 17px; height: 17px; }
+@media (max-width: 860px) {
+  .copy-fab { right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .guide-page { padding-top: 24px; }
+}
+@media (max-width: 600px) {
+  .copy-card { flex-direction: column; align-items: stretch; }
+  .copy-card .copy-btn { width: 100%; }
+  .guide-toc { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 28px; padding: 0 16px; scrollbar-width: none; }
+  .guide-toc::-webkit-scrollbar { display: none; }
+  .guide-toc a { flex-shrink: 0; }
+  .guide-body h2 { font-size: 19px; margin-top: 34px; }
+  .guide-body li { font-size: 14.5px; }
+  .hero-guide { margin-bottom: 22px; font-size: 13px; padding: 9px 14px 9px 12px; }
+  .guide-end { padding: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .glow-btn::before { animation: none; } }
+
+/* Floating tap hand on the welcome guide button */
+.guide-cta-wrap { position: relative; display: flex; justify-content: center; margin: -8px 0 18px; }
+.guide-cta-wrap .welcome-guide { margin: 0; }
+.tap-hand {
+  position: absolute; z-index: 3; pointer-events: none; right: 12%; top: 58%;
+  opacity: 0; animation: tap-hand 3.2s var(--ease) 1s infinite;
+  filter: drop-shadow(0 6px 10px rgba(17,20,24,.28));
+}
+.tap-hand .lucide { width: 34px; height: 34px; fill: #fff; stroke: var(--ink); stroke-width: 1.6; transform: rotate(-12deg); }
+.tap-ripple {
+  position: absolute; z-index: 2; pointer-events: none; right: calc(12% + 4px); top: calc(58% - 10px);
+  width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--accent-bright);
+  opacity: 0; animation: tap-ripple 3.2s var(--ease) 1s infinite;
+}
+@keyframes tap-hand {
+  0%   { opacity: 0; transform: translate(46px, 40px) scale(1); }
+  14%  { opacity: 1; }
+  38%  { opacity: 1; transform: translate(0, 0) scale(1); }
+  46%  { transform: translate(0, 0) scale(.84); }
+  54%  { transform: translate(0, 0) scale(1); }
+  76%  { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(14px, 14px) scale(1); }
+}
+@keyframes tap-ripple {
+  0%, 44% { opacity: 0; transform: scale(.3); }
+  48%     { opacity: .9; transform: scale(.5); }
+  74%     { opacity: 0; transform: scale(2.4); }
+  100%    { opacity: 0; transform: scale(2.4); }
+}
+/* the button gives a little "press" in sync with the tap */
+.guide-cta-wrap .welcome-guide { animation: tap-press 3.2s var(--ease) 1s infinite; }
+@keyframes tap-press { 0%, 44%, 56%, 100% { transform: scale(1); } 49% { transform: scale(.97); } }
+.guide-cta-wrap:hover .tap-hand, .guide-cta-wrap:hover .tap-ripple, .guide-cta-wrap:focus-within .tap-hand, .guide-cta-wrap:focus-within .tap-ripple { animation: none; opacity: 0; }
+.guide-cta-wrap:hover .welcome-guide { animation: none; }
+@media (max-width: 600px) {
+  .tap-hand { right: 8%; }
+  .tap-ripple { right: calc(8% + 4px); }
+  .tap-hand .lucide { width: 30px; height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tap-hand, .tap-ripple { display: none; }
+  .guide-cta-wrap .welcome-guide { animation: none; }
+}

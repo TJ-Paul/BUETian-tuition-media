@@ -26,6 +26,7 @@ The `.nojekyll` file tells Pages to serve the files as they are. All paths are r
 
 | Feature | Where |
 |---|---|
+| **Full guide**: every feature explained, with a one-tap *Copy guide* to paste into Claude for a detailed breakdown | Glowing button on the welcome screen and Home, or `#/guide` |
 | Clear home: headline, search, shortcuts | Home |
 | Media-fee calculator, comparison, how it works, FAQ, relay prompt | How it works (link on Home, footer) |
 | Search, filters (class, medium, area, tutor preference, salary), sort, save | Tuitions |
@@ -65,6 +66,7 @@ index.html          App shell (header, footer, modal and toast roots)
 css/styles.css      Design system and all styles
 js/data.js          Fictional demo data
 js/app.js           Router, state, pages, Idea mode
+js/guide.js         The full feature guide text (edit this when features change)
 assets/             Logo (mark and wordmark) and favicon, all SVG
 ```
 

@@ -344,6 +344,11 @@
       <svg class="welcome-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#111418"/><circle cx="20" cy="11.6" r="3.7" fill="#2FB58A"/><path d="M8.5 18.2c4-1.1 8-.3 11.5 2.3v12c-3.5-2.6-7.5-3.4-11.5-2.3z" fill="#fff"/><path d="M31.5 18.2c-4-1.1-8-.3-11.5 2.3v12c3.5-2.6 7.5-3.4 11.5-2.3z" fill="#fff" fill-opacity=".7"/></svg>
       <h1 id="welcome-title">Welcome to BUETian Tuition</h1>
       <p>A demo of a zero-fee tuition board for BUET students. Who do you want to be?</p>
+      <div class="guide-cta-wrap">
+        <button class="glow-btn welcome-guide" data-action="open-guide">${ic('sparkles')}<span>New here? See everything this app can do</span>${ic('arrow-right')}</button>
+        <span class="tap-ripple" aria-hidden="true"></span>
+        <span class="tap-hand" aria-hidden="true">${ic('pointer')}</span>
+      </div>
       <div class="role-list">${ROLES.map((r) => roleOption(r, 'role-opt welcome-opt', false)).join('')}</div>
       <small class="welcome-foot">${ic('repeat')}Switch anytime from the top-right · All data is fictional</small>
     </div>`;
@@ -419,6 +424,7 @@
     app.innerHTML = `
     <section class="hero-c">
       <div class="container hero-c-inner">
+        <a class="glow-btn hero-guide" href="#/guide"${idea('The full guide: every feature explained, with a one-tap copy to paste into Claude for a detailed breakdown.')}>${ic('sparkles')}<span>See everything this app can do</span>${ic('arrow-right')}</a>
         <h1>Tuition for BUETians.<br/><em>Zero media fee.</em></h1>
         <p class="hero-lead">Guardians post directly. Verified BUET students apply. You keep every taka.</p>
         <form class="hero-search" id="hero-search"${idea('Quick search: jumps straight to the tuition board with your search applied.')}>
@@ -1685,6 +1691,71 @@
     drawPlan(); drawRanks(); preview();
   }
 
+
+  // ======================================================
+  // GUIDE — every feature, copyable for Claude
+  // ======================================================
+  const GUIDE_PROMPT = 'Please give me a detailed breakdown of this app idea. Explain what it does, who it is for, and how each feature works:\n\n';
+  function guideHTML(text) {
+    const inline = (x) => esc(x).replace(/“|”/g, '"');
+    let html = ''; let inList = false; let n = 0;
+    const close = () => { if (inList) { html += '</ul>'; inList = false; } };
+    text.trim().split('\n').forEach((line) => {
+      const l = line.trimEnd();
+      if (!l.trim()) { close(); return; }
+      if (l.startsWith('# ')) { close(); return; } // page title rendered separately
+      if (l.startsWith('## ')) { close(); n++; const t = l.slice(3).replace(/^\d+\.\s*/, ''); html += `<h2 id="g${n}"><span class="g-num mono">${String(n).padStart(2, '0')}</span>${inline(t)}</h2>`; return; }
+      if (l.startsWith('### ')) { close(); html += `<h3>${inline(l.slice(4))}</h3>`; return; }
+      if (l.startsWith('- ')) { if (!inList) { html += '<ul>'; inList = true; } const t = l.slice(2); const m = t.match(/^([^:]{2,40}):\s(.+)$/); html += `<li>${m ? `<b>${inline(m[1])}:</b> ${inline(m[2])}` : inline(t)}</li>`; return; }
+      close(); html += `<p>${inline(l)}</p>`;
+    });
+    close();
+    return html;
+  }
+  function copyGuide(btn) {
+    const text = GUIDE_PROMPT + window.GUIDE_TEXT.trim();
+    const done = () => {
+      toast('Copied. Paste it into Claude for a detailed breakdown.', 'clipboard-check');
+      $$('[data-action="copy-guide"]').forEach((b) => { b.classList.add('copied'); const sp = b.querySelector('span'); if (sp) sp.textContent = 'Copied'; });
+      setTimeout(() => $$('[data-action="copy-guide"]').forEach((b) => { b.classList.remove('copied'); const sp = b.querySelector('span'); if (sp) sp.textContent = b.dataset.label; }), 2400);
+    };
+    const fallback = () => {
+      const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch { toast('Select the text on this page and copy it manually.', 'info'); }
+      ta.remove();
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+  function renderGuide() {
+    const text = window.GUIDE_TEXT || '';
+    const sections = [...text.matchAll(/^## (?:\d+\.\s*)?(.+)$/gm)].map((m) => m[1]);
+    app.innerHTML = `
+    <div class="container guide-page">
+      <div class="guide-hero">
+        <span class="eyebrow">${ic('sparkles')}The complete guide</span>
+        <h1>Everything BUETian Tuition can do</h1>
+        <p class="muted">Every feature, explained in one place — for tutors, guardians and the curious.</p>
+      </div>
+      <div class="copy-card"${idea('Copies this whole guide, ready to paste into Claude (or any AI assistant) for a detailed breakdown.')}>
+        <div class="copy-text">${ic('clipboard-list')}<div><b>Copy and paste this into Claude for a detailed breakdown.</b><span>One tap copies the whole guide below, with a short prompt in front.</span></div></div>
+        <button class="btn btn-primary copy-btn" data-action="copy-guide" data-label="Copy guide">${ic('copy')}<span>Copy guide</span></button>
+      </div>
+      <nav class="guide-toc" aria-label="Sections">${sections.map((t, i) => `<a href="#/guide" data-goto="g${i + 1}">${esc(t)}</a>`).join('')}</nav>
+      <article class="guide-body">${guideHTML(text)}</article>
+      <div class="guide-end">
+        <h2>Ready to try it?</h2>
+        <p class="muted">Pick a role — you can switch any time without reloading.</p>
+        <div class="end-actions"><button class="btn btn-primary" data-action="signin">${ic('user-round')}Choose a role</button><button class="btn btn-ghost" data-action="copy-guide" data-label="Copy guide">${ic('copy')}<span>Copy guide</span></button></div>
+      </div>
+      <button class="copy-fab" data-action="copy-guide" data-label="Copy" aria-label="Copy guide for Claude">${ic('copy')}<span>Copy</span></button>
+    </div>`;
+    $('.guide-toc').addEventListener('click', (e) => {
+      const a = e.target.closest('[data-goto]'); if (!a) return; e.preventDefault();
+      const el = document.getElementById(a.dataset.goto); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' });
+    });
+  }
+
   // ======================================================
   // PROFILE
   // ======================================================
@@ -2033,6 +2104,7 @@
       case 'explore': renderExplore(); break;
       case 'about': renderAbout(); break;
       case 'ad': renderAdBuilder(); break;
+      case 'guide': renderGuide(); break;
       case 'tuitions': if (state.role === 'guardian') { history.replaceState(null, '', '#/tutors'); renderTutors(); } else renderTuitions(); break;
       case 'tuition': renderTuitions(arg); break;
       case 'post': renderPostForm(); break;
@@ -2205,6 +2277,8 @@
       case 'toggle-post': expanded.has(id) ? expanded.delete(id) : expanded.add(id); render(); break;
       case 'profile-tab': profileTab = el.dataset.tab; render(); break;
       case 'open-tutor': location.hash = '#/tutor/' + id; break;
+      case 'copy-guide': copyGuide(el); break;
+      case 'open-guide': try { sessionStorage.setItem('role-picked', '1'); } catch { /* ignore */ } closeWelcome(); location.hash = '#/guide'; break;
       case 'tutor-tab': tutorTab = el.dataset.tab; render(); break;
       case 'answer-q': answeringQ = id; render(); break;
       case 'interested': {
