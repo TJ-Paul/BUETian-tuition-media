@@ -18,6 +18,7 @@
   const uid = (p) => p + Math.random().toString(36).slice(2, 8);
   const icons = () => window.lucide && window.lucide.createIcons();
   const cap = (x) => x[0].toUpperCase() + x.slice(1);
+  const goOrRender = (h) => { if (location.hash === h) render(); else location.hash = h; };
   const isPhone = () => window.matchMedia('(max-width: 860px)').matches;
 
   function ago(ts) {
@@ -143,7 +144,9 @@
     const tabRoute = ['tuition', 'tutors', 'tutor'].includes(route) ? 'tuitions' : route === 'dashboard' ? 'profile' : route === 'post' ? '' : route;
     $$('.tabbar a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tabRoute));
     const searchHref = state.role === 'guardian' ? '#/tutors' : '#/tuitions';
-    $$('.tabbar a[data-tab="tuitions"], .main-nav a[data-nav="tuitions"]').forEach((a) => a.setAttribute('href', searchHref));
+    $$('.main-nav a[data-nav="tuitions"], .hdr-search').forEach((a) => a.setAttribute('href', searchHref));
+    $$('.hdr-search').forEach((a) => a.classList.toggle('active', ['tuitions', 'tuition', 'tutors', 'tutor'].includes(route)));
+    $$('.hdr-inbox').forEach((a) => a.classList.toggle('active', route === 'messages'));
     const u = me();
     const cr = roleOf(currentRole());
     const who = !u ? null : state.role === 'tutor' && !state.verified ? { init: 'NB', name: 'New BUETian', full: 'New BUETian' } : { init: initials(u.name), name: u.short, full: u.name };
@@ -326,7 +329,9 @@
   }
 
   // Used when a feature needs a specific role (e.g. applying as a visitor)
+  let signinStay = false;
   function openSignin(msg) {
+    signinStay = !!msg;
     openModal(`<div class="modal-pad">
       <h2>${esc(msg || 'Switch role')}</h2>
       <p class="modal-lead">Pick who you want to be in the demo. You can switch again anytime from the top-right.</p>
@@ -434,12 +439,6 @@
         <div class="hero-chips"${idea('One-tap shortcuts that open the board with a filter already set.')}>
           ${(g ? QUICK_G : QUICK).map((q, i) => `<button class="chip-link" data-action="quick-filter" data-i="${i}">${q.label}</button>`).join('')}
         </div>
-        <a class="hero-alt" href="#/explore"${idea('Explore: one tuition or tutor per screen. Swipe up for the next — fast, calm, and nothing else on screen.')}>${g ? 'Or just swipe through tutors' : 'Or just swipe through tuitions and tutors'} ${ic('arrow-right')}</a>
-        <div class="hero-meta"${idea('Demo figures for the pitch. Real numbers would come from the database.')}>
-          <span><b class="mono">1,240</b> verified tutors</span><i></i>
-          <span><b class="mono">${openCount}</b> open tuitions</span><i></i>
-          <span><b class="mono">${tk(0)}</b> media fee</span>
-        </div>
         <a class="hero-about" href="#/about"${idea('Why this exists, the fee calculator, how it works, and the FAQ — kept on their own page so Home stays clear.')}>How it works ${ic('arrow-right')}</a>
       </div>
     </section>`;
@@ -454,7 +453,13 @@
   // ---------- About (moved off Home to keep it clear) ----------
   function renderAbout() {
     app.innerHTML = `
-    <div class="container narrow"><div class="page-head"><h1>How it works</h1><p>Why BUETian Tuition exists, and how it stays free.</p></div></div>
+    <div class="container narrow"><div class="page-head"><h1>How it works</h1><p>Why BUETian Tuition exists, and how it stays free.</p></div>
+      <div class="hero-meta about-meta"${idea('Demo figures for the pitch. Real numbers would come from the database.')}>
+        <span><b class="mono">1,240</b> verified tutors</span><i></i>
+        <span><b class="mono">${state.posts.filter((p) => p.status !== 'booked').length + 370}</b> open tuitions</span><i></i>
+        <span><b class="mono">${tk(0)}</b> media fee</span>
+      </div>
+    </div>
     <section class="section-c">
       <div class="container narrow why">
         <div>
@@ -578,15 +583,18 @@
     app.innerHTML = `
     <div class="container narrow">
       <div class="me-switch explore-switch"><a href="#/tuitions" class="active">Tuitions</a><a href="#/tutors">Tutors</a></div>
-      <div class="page-head page-head-row">
-        <div><h1>Tuitions</h1><p>Free to apply. Updated as guardians post.</p></div>
-        <a href="#/post" class="btn btn-primary hide-phone">${ic('plus')}Post a tuition</a>
-      </div>
       ${note('This board is the heart of the platform. Try searching (for example "physics"), combining filters, saving posts, or clicking a card to see full details and apply.')}
       <div class="board">
         <aside class="filters" id="filters">
           <div class="sheet-grip" aria-hidden="true"></div>
           <div class="filters-head"><h3 style="font-size:17px">Filters</h3><button class="icon-btn" data-action="toggle-filters" aria-label="Close filters">${ic('x')}</button></div>
+          <div class="f-group"><h4>Sort by</h4>
+            <select class="select" id="sort" aria-label="Sort" style="width:100%"${idea('Sort by newest, highest salary, or fewest applicants (better odds).')}>
+              <option value="new" ${filters.sort === 'new' ? 'selected' : ''}>Newest</option>
+              <option value="salary" ${filters.sort === 'salary' ? 'selected' : ''}>Highest salary</option>
+              <option value="few" ${filters.sort === 'few' ? 'selected' : ''}>Fewest applicants</option>
+            </select>
+          </div>
           <div class="f-group"${idea('Filters update results instantly and combine with search. On mobile they open as a side drawer.')}><h4>Class</h4>
             ${levelCounts.map(([k, c]) => `<label class="check"><input type="checkbox" data-f="level" value="${k}" ${filters.levels.has(k) ? 'checked' : ''}/>${D.LEVELS[k]}<span class="count">${c}</span></label>`).join('')}
           </div>
@@ -615,15 +623,10 @@
         <section>
           <div class="toolbar">
             <label class="search"${idea('Searches titles, subjects, areas, institutions and notes.')}>${ic('search')}<input id="q" type="search" placeholder="Search subject, class or area" value="${esc(filters.q)}" aria-label="Search tuitions"/></label>
-            <select class="select" id="sort" aria-label="Sort"${idea('Sort by newest, highest salary, or fewest applicants (better odds).')}>
-              <option value="new" ${filters.sort === 'new' ? 'selected' : ''}>Newest</option>
-              <option value="salary" ${filters.sort === 'salary' ? 'selected' : ''}>Highest salary</option>
-              <option value="few" ${filters.sort === 'few' ? 'selected' : ''}>Fewest applicants</option>
-            </select>
             <button class="btn btn-ghost filter-btn" data-action="toggle-filters"${idea('All filters live in one panel: class, medium, area, tutor preference, minimum salary, open-only and saved-only.')}>${ic('sliders-horizontal')}<span>Filters</span><span class="fcount" id="fcount" hidden></span></button>
-            <button class="btn btn-ghost alert-btn" data-action="save-alert" aria-label="Alert me"${idea('Save this search as an alert. New matching tuitions land in your notifications and on your Profile.')}>${ic('bell-plus')}<span>Alert me</span></button>
+            <button class="btn btn-ghost alert-btn" data-action="save-alert" aria-label="Alerts"${idea('Alerts: while searching, tap to save the search — new matches land in your notifications. Not searching? Tap to see your saved alerts.')}>${ic('bell-plus')}<span>Alert me</span>${state.role === 'tutor' && state.alerts.length ? `<span class="fcount">${state.alerts.length}</span>` : ''}</button>
           </div>
-          <div class="result-meta"><span><span id="count"></span>${state.role === 'tutor' && state.alerts.length ? ` · <button class="link-btn" data-action="manage-alerts"${idea('Your saved searches. Open one to apply it, or remove it.')}>${state.alerts.length} alert${state.alerts.length === 1 ? '' : 's'}</button>` : ''}</span><div class="active-filters" id="active-filters"></div></div>
+          <div class="result-meta"><span id="count"></span><div class="active-filters" id="active-filters"></div></div>
           <div class="post-list" id="list"></div>
         </section>
       </div>
@@ -671,6 +674,20 @@
     return list;
   }
 
+  // Search pages start empty: results appear only once you type or pick a filter.
+  function searchStart(kind) {
+    const tutors = kind === 'tutors';
+    const chips = tutors ? QUICK_G.map((q, i) => `<button class="chip-link" data-action="quick-tf" data-i="${i}">${q.label}</button>`)
+      : QUICK.map((q, i) => `<button class="chip-link" data-action="quick-filter" data-i="${i}">${q.label}</button>`);
+    return `<div class="search-start"${idea('Search starts empty to stay calm. Type, tap a shortcut, or open Filters — results appear right away.')}>
+      <div class="ico">${ic(tutors ? 'user-search' : 'search')}</div>
+      <h3>${tutors ? 'Find the right tutor' : 'Find a tuition'}</h3>
+      <p>${tutors ? 'Type a subject, area or name — or tap a shortcut.' : 'Type a subject, class or area — or tap a shortcut.'}</p>
+      <div class="hero-chips">${chips.join('')}</div>
+      <a class="link-arrow" href="#/explore">Or swipe through everything in Explore ${ic('arrow-right')}</a>
+    </div>`;
+  }
+
   function updateList() {
     const list = filtered();
     $('#count').textContent = `${list.length} tuition${list.length === 1 ? '' : 's'}`;
@@ -685,6 +702,7 @@
     const fc = $('#fcount'); fc.hidden = !chips.length; fc.textContent = chips.length;
     $('#show-results').textContent = `Show ${list.length} result${list.length === 1 ? '' : 's'}`;
     $('#active-filters').innerHTML = chips.map(([k, v, label]) => `<button class="chip" data-action="drop-filter" data-k="${k}" data-v="${esc(v)}">${esc(label)}${ic('x')}</button>`).join('');
+    if (!filters.q.trim() && !chips.length) { $('#count').textContent = ''; $('#list').innerHTML = searchStart('tuitions'); icons(); return; }
     $('#list').innerHTML = list.length ? list.map((p, i) => postCard(p, { ideas: i === 0 })).join('')
       : `<div class="empty"><div class="ico">${ic('search-x')}</div><h3>No tuitions match these filters</h3><p>Try removing a filter or widening the salary range.</p><button class="btn btn-ghost" data-action="clear-filters">${ic('rotate-ccw')}Clear filters</button></div>`;
     icons();
@@ -895,7 +913,7 @@
     <div class="container me-page">
       ${meSwitch('dashboard')}
       <div class="page-head page-head-row">
-        <div><h1>${state.verified ? `Hi, ${esc(t.short.split(' ')[0])}` : 'Welcome, new BUETian'}</h1><p>${state.verified ? 'Your applications, in one place.' : 'Verify your student status to start applying.'}</p></div>
+        <div><h1>${state.verified ? `Hi, ${esc(t.short.split(' ')[0])}` : 'Welcome, new BUETian'}</h1></div>
         <a href="#/tuitions" class="btn btn-ghost btn-sm hide-phone">${ic('search')}Find tuitions</a>
       </div>
       ${note('The tutor dashboard. Every application moves through Applied → Shortlisted → Confirmed. Use "Simulate reply" to watch an application progress, and open the Confirmed tab to see unlocked contact details.')}
@@ -917,7 +935,6 @@
             : (lists[dashTab].length ? lists[dashTab].map(row).join('') : emptyState('inbox', 'Nothing here yet', dashTab === 'active' ? 'Apply to a tuition and it will show up here.' : 'Applications will appear here as they progress.', '#/tuitions', 'Browse tuitions'))}
         </div>
       </div>
-      <a class="relay-line" href="#/post?relay=1"${idea('Relay: hand off a tuition you can’t take to another BUETian instead of letting a paid media profit from it.')}>${ic('repeat-2')}<span><b>Got an offer you can't take?</b> Relay it to a fellow BUETian.</span>${ic('arrow-right')}</a>
     </div>`;
   }
 
@@ -934,7 +951,7 @@
     <div class="container me-page">
       ${meSwitch('dashboard')}
       <div class="page-head page-head-row">
-        <div><h1>Hi, ${esc(g.name.replace(/^Mrs?\.\s*/, '').split(' ')[0])}</h1><p>Review applicants and confirm a tutor. Always ${tk(0)} to the platform.</p></div>
+        <div><h1>Hi, ${esc(g.name.replace(/^Mrs?\.\s*/, '').split(' ')[0])}</h1></div>
         <a href="#/post" class="btn btn-ghost btn-sm hide-phone">${ic('plus')}New post</a>
       </div>
       ${note('The guardian dashboard. Tap a post to see its applicants. Shortlist to unlock chat, then confirm one — the post is marked Booked and other applicants are notified automatically.')}
@@ -1022,7 +1039,7 @@
     if (!threads.find((t) => t.id === activeThread)) activeThread = isPhone() ? null : threads[0]?.id || null;
     app.innerHTML = `
     <div class="container">
-      <div class="page-head msg-head"><h1>Messages</h1><p>Conversations unlock after shortlisting — no cold calls, no spam.</p></div>
+      <div class="page-head msg-head"><h1>Messages</h1></div>
       ${note('Messages are simulated: send something and the other side replies automatically after a moment. Quick replies help guardians and tutors settle details fast.')}
       <div class="card chat ${activeThread ? 'has-thread' : ''}">
         <div class="chat-list"${idea('Each conversation is tied to one tuition post, so context is never lost.')}>
@@ -1192,14 +1209,18 @@
     app.innerHTML = `
     <div class="container narrow">
       ${state.role === 'guardian' ? '' : `<div class="me-switch explore-switch"><a href="#/tuitions">Tuitions</a><a href="#/tutors" class="active">Tutors</a></div>`}
-      <div class="page-head page-head-row">
-        <div><h1>Find a tutor</h1><p>Verified BUETians, ready to teach. Request one directly — no media fee.</p></div>
-        ${state.role === 'guardian' ? `<a href="#/post" class="btn btn-ghost btn-sm hide-phone">${ic('plus')}Post instead</a>` : ''}
-      </div>
+      ${state.role === 'guardian' ? `<div class="page-head"><h1>Find a tutor</h1></div>` : ''}
       ${note('Guardians can skip posting and pick a tutor here. Every profile is a verified BUET student. Tap a tutor to see their full profile and send a request; the tutor accepts or declines, then you hire.')}
       <aside class="filters" id="filters">
         <div class="sheet-grip" aria-hidden="true"></div>
         <div class="filters-head"><h3 style="font-size:17px">Filters</h3><button class="icon-btn" data-action="toggle-filters" aria-label="Close filters">${ic('x')}</button></div>
+        <div class="f-group"><h4>Sort by</h4>
+          <select class="select" id="tsort" aria-label="Sort" style="width:100%"${idea('Sort by best rated, most experienced, or lowest starting rate.')}>
+            <option value="rating" ${tf.sort === 'rating' ? 'selected' : ''}>Best rated</option>
+            <option value="experience" ${tf.sort === 'experience' ? 'selected' : ''}>Most experienced</option>
+            <option value="rate" ${tf.sort === 'rate' ? 'selected' : ''}>Lowest rate</option>
+          </select>
+        </div>
         <div class="f-group"><h4>Subject</h4><div class="chip-select" id="tf-subjects">${D.SUBJECTS.map((x) => `<button type="button" data-v="${x}" class="${tf.subjects.has(x) ? 'on' : ''}">${x}</button>`).join('')}</div></div>
         <div class="f-group"><h4>Class</h4>${Object.entries(D.LEVELS).map(([k, v]) => `<label class="check"><input type="checkbox" data-tf="level" value="${k}" ${tf.levels.has(k) ? 'checked' : ''}/>${v}</label>`).join('')}</div>
         <div class="f-group"><h4>Area</h4><select class="select" data-tf="area" style="width:100%"><option value="">All areas</option>${D.AREAS.map((a) => `<option ${tf.area === a ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
@@ -1215,11 +1236,6 @@
       <div class="drawer-backdrop" data-action="toggle-filters"></div>
       <div class="toolbar">
         <label class="search"${idea('Search by name, subject, department, area or class.')}>${ic('search')}<input id="tq" type="search" placeholder="Subject, area or name" value="${esc(tf.q)}" aria-label="Search tutors"/></label>
-        <select class="select" id="tsort" aria-label="Sort"${idea('Sort by best rated, most experienced, or lowest starting rate.')}>
-          <option value="rating" ${tf.sort === 'rating' ? 'selected' : ''}>Best rated</option>
-          <option value="experience" ${tf.sort === 'experience' ? 'selected' : ''}>Most experienced</option>
-          <option value="rate" ${tf.sort === 'rate' ? 'selected' : ''}>Lowest rate</option>
-        </select>
         <button class="btn btn-ghost filter-btn" data-action="toggle-filters"${idea('Filter by subject, class, area, tutor gender, budget and availability.')}>${ic('sliders-horizontal')}<span>Filters</span><span class="fcount" id="fcount" hidden></span></button>
       </div>
       <div class="result-meta"><span id="count"></span><div class="active-filters" id="active-filters"></div></div>
@@ -1257,6 +1273,7 @@
     const fc = $('#fcount'); fc.hidden = !chips.length; fc.textContent = chips.length;
     $('#show-results').textContent = `Show ${list.length} tutor${list.length === 1 ? '' : 's'}`;
     $('#active-filters').innerHTML = chips.map(([k, v, l]) => `<button class="chip" data-action="drop-tf" data-k="${k}" data-v="${esc(v)}">${esc(l)}${ic('x')}</button>`).join('');
+    if (!tf.q.trim() && !chips.length) { $('#count').textContent = ''; $('#tlist').innerHTML = searchStart('tutors'); icons(); return; }
     $('#tlist').innerHTML = list.length ? list.map((t, i) => tutorCard(t, { ideas: i === 0 })).join('')
       : `<div class="empty" style="grid-column:1/-1"><div class="ico">${ic('user-search')}</div><h3>No tutors match</h3><p>Try fewer filters, or post a tuition and let tutors come to you.</p><a class="btn btn-ghost" href="#/post">Post a tuition</a></div>`;
     icons();
@@ -2028,7 +2045,7 @@
       <h2>Your alerts</h2>
       <p class="modal-lead">Saved searches. When a new tuition matches one, you get a notification.</p>
       <div class="card" style="margin-top:18px">${state.alerts.length ? state.alerts.map((al) => { const n = filtered(fromSnap(al.f)).filter((x) => x.status !== 'booked').length; return `<div class="side-row"><button class="side-main" data-action="open-alert" data-id="${al.id}"><b>${esc(al.label)}</b><span>${n} open match${n === 1 ? '' : 'es'}</span></button><button class="icon-btn sm" data-action="del-alert" data-id="${al.id}" aria-label="Delete alert">${ic('x')}</button></div>`; }).join('')
-        : `<div class="p-empty" style="border:0">${ic('bell-plus')}<span>No alerts yet. Set filters, then tap <b>Alert me</b>.</span></div>`}</div>
+        : `<div class="p-empty" style="border:0">${ic('bell-plus')}<span>No alerts yet. Search or set filters, then tap the bell to save it.</span></div>`}</div>
     </div>`, 'sm');
   }
 
@@ -2100,6 +2117,7 @@
     const [route, arg] = raw.split('?')[0].split('/');
     $('#notif-pop').hidden = true;
     document.body.classList.toggle('explore-mode', route === 'explore');
+    document.body.classList.toggle('show-footer', ['', 'about', 'guide'].includes(route || ''));
     switch (route) {
       case 'explore': renderExplore(); break;
       case 'about': renderAbout(); break;
@@ -2149,12 +2167,14 @@
       case 'toggle-idea': setIdea(!document.body.classList.contains('idea-on')); break;
       case 'toggle-account': { const ap = $('#acct-pop'); ap.hidden = !ap.hidden; $('#notif-pop').hidden = true; icons(); break; }
       case 'quick-filter':
-        if (state.role === 'guardian') { resetTf(); QUICK_G[Number(el.dataset.i)].set(); location.hash = '#/tutors'; }
-        else { resetFilters(); QUICK[Number(el.dataset.i)].set(filters); location.hash = '#/tuitions'; }
+        if (state.role === 'guardian') { resetTf(); QUICK_G[Number(el.dataset.i)].set(); goOrRender('#/tutors'); }
+        else { resetFilters(); QUICK[Number(el.dataset.i)].set(filters); goOrRender('#/tuitions'); }
         break;
+      case 'quick-tf': resetTf(); QUICK_G[Number(el.dataset.i)].set(); goOrRender('#/tutors'); break;
       case 'save-alert': {
         if (state.role === 'guest') { openSignin('Switch to a tutor role to save alerts'); break; }
         if (state.role !== 'tutor') { toast('Search alerts are for tutors. Switch role to try them.', 'info'); break; }
+        if (!filters.q.trim() && !filters.levels.size && !filters.mediums.size && !filters.area && filters.gender === 'Any' && !filters.minSalary && !filters.openOnly && !filters.savedOnly) { openAlerts(); break; }
         const label = filterLabel(filters);
         if (state.alerts.some((a) => a.label === label)) { toast('You already have this alert.', 'bell'); break; }
         state.alerts.unshift({ id: uid('al'), label, f: snapFilters(), ts: Date.now() }); save();
@@ -2223,7 +2243,9 @@
         try { sessionStorage.setItem('role-picked', '1'); } catch { /* ignore */ }
         closeModal(); closeWelcome();
         const ap = $('#acct-pop'); if (ap) ap.hidden = true;
-        if (fromWelcome && roleOf(r).start !== (location.hash || '#/')) { location.hash = roleOf(r).start; }
+        const stay = !fromWelcome && !!el.closest('.modal') && signinStay;
+        signinStay = false;
+        if (!stay && location.hash && location.hash !== '#/' && location.hash !== '#') location.hash = '#/';
         else render();
         if (changed || fromWelcome) toast(`Viewing as ${roleOf(r).title}.`, roleOf(r).icon);
         break;

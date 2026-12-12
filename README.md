@@ -54,13 +54,13 @@ The `.nojekyll` file tells Pages to serve the files as they are. All paths are r
 | **Profile**: active tuitions with a one-tap class log, monthly payment tracking, activity heatmap and streak, earnings chart, past tuitions, badges, reviews, tuitions you shared, availability toggle, edit profile | Profile (tutor) |
 | **Profile**: your tutors, classes held, payments, tutor ratings, posting history | Profile (guardian) |
 | Quick search and one-tap filter chips | Home |
-| Search alerts: save a search on the board, get notified when a new post matches | **Alert me** on Search; manage them from the “N alerts” link there |
+| Search alerts: save a search on the board, get notified when a new post matches | the bell on Search — saves the current search, or opens your saved alerts when you're not searching |
 | Role menu: switch role, profile, dashboard, messages, reset | Role button in the top-right |
 | **Idea mode**: highlights features and explains them on hover or tap (off by default) | **Idea** button in the header |
 | Reset all demo data | Role menu or footer |
 | **Explore**: one tuition or tutor per screen, swipe up for the next (arrow keys on desktop); save, share, details and Apply/Request right on the card | Explore (centre tab on phones) |
-| **Search**: full lists of tuitions and tutors with every filter | Search tab |
-| Phone layout: bottom tabs Home · Search · Explore · Inbox · Me, + in the top bar to post, filters as a bottom sheet, inbox → conversation | Any screen under 860px |
+| **Search**: full lists of tuitions and tutors with every filter; starts empty until you type or pick a filter | Search icon (top bar on phones, sidebar on laptops) |
+| Phone layout: bottom tabs Home · Explore · Me; Search, + (post), Inbox and notifications in the top bar; filters as a bottom sheet; inbox → conversation | Any screen under 860px |
 | Laptop layout: left sidebar with labels (wide screens) or icons only (smaller laptops); account and notifications open beside it | Any screen over 860px |
 
 ## Structure

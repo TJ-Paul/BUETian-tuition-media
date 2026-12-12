@@ -19,14 +19,14 @@ BUETian Tuition is a tuition platform run by BUET students, for BUET students. G
 - In the real version, accounts, verification, moderation and data would live on a server (planned: Vercel + a database).
 
 ## 3. Roles you can play
-When you open the link, you're asked who you want to be. You can switch any time from the account button (top-right on phones, bottom of the sidebar on laptops) — instantly, without reloading.
+When you open the link, you're asked who you want to be, and you start on Home. You can switch any time from the account button (top-right on phones, bottom of the sidebar on laptops) — instantly, without reloading; switching also takes you back to Home.
 - Tutor: a verified BUET student (Rafid A., CSE ’21) with applications, requests, active tuitions, earnings, reviews and his own ad.
 - New BUETian: not verified yet, to try the student-verification flow.
 - Guardian: a parent (Mrs. L. Haque) with tuition posts, applicants, hired tutors and requests.
 - Just looking: browse as a visitor without an account.
 
 ## 4. Getting around
-- Phones: a bottom bar with Home, Search, Explore (centre), Inbox and Me. The + at the top posts something.
+- Phones: a bottom bar with just Home, Explore (centre) and Me. The top bar holds Search, + (post something), Inbox, notifications and your account.
 - Laptops: a left sidebar with Home, Explore, Search, Post a tuition, Dashboard, Messages and Profile. On smaller laptops it shrinks to icons only.
 - Idea mode (bulb button): turns on highlights that explain what each button and feature does. Off by default, so the app stays clean.
 - Notifications (bell): shortlists, new applicants, requests, questions, class confirmations, payments and matching new tuitions.
@@ -44,16 +44,17 @@ When you open the link, you're asked who you want to be. You can switch any time
 - Your place in the feed is kept when you save, apply, request or switch roles.
 
 ## 7. Search — full lists with filters
+- Search starts empty and calm. Results appear as soon as you type, tap a shortcut, or set a filter.
 ### Tuitions (for tutors and visitors)
 - Search by subject, class, area, institution or notes.
 - Filters: class level, medium (Bangla / English version / English medium), area, tutor preference (male / female / any), minimum salary, open posts only, saved only.
-- Sort by newest, highest salary, or fewest applicants (better chances).
+- Sort (inside Filters): newest, highest salary, or fewest applicants (better chances).
 - Save posts with the bookmark.
-- Alert me: saves the current search. When a new tuition matches, you get a notification. Manage alerts from the "alerts" link on this page.
+- Alert me (bell): while searching, tap it to save the search — new matches arrive as notifications. Not searching? Tap it to see and manage your saved alerts. A small number shows how many you have.
 ### Tutors (for everyone, and the only Search for guardians)
 - Search by name, subject, department, area or class.
 - Filters: subject, class level, area, online/offline classes, tutor gender, budget, available now, saved only.
-- Sort by best rated, most experienced or lowest rate.
+- Sort (inside Filters): best rated, most experienced or lowest rate.
 
 ## 8. Tuition posts
 - Each post has: class, medium, institution, subjects, area and landmark, days per week, time, salary (range or negotiable), tutor preference, student gender, start date and notes.

@@ -1915,3 +1915,39 @@ body.idea-on .glow-btn[data-idea] { position: relative; }
   .tap-hand, .tap-ripple { display: none; }
   .guide-cta-wrap .welcome-guide { animation: none; }
 }
+
+/* v13 — three tabs, search & inbox up top, calm search start */
+.m-only { display: none; }
+@media (max-width: 860px) {
+  .m-only { display: grid; }
+  .tabbar { grid-template-columns: repeat(3, 1fr); padding-left: 10%; padding-right: 10%; }
+  .header-actions .icon-btn.active { background: rgba(17,20,24,.07); color: var(--ink); }
+  .hdr-inbox { position: relative; }
+  .hdr-inbox .tab-badge { position: absolute; top: 4px; right: 3px; left: auto; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg); }
+  .hdr-inbox .tab-badge[hidden] { display: none; }
+}
+@media (max-width: 380px) {
+  .header-actions { gap: 2px; }
+  .header-actions .icon-btn, .idea-toggle { width: 34px; height: 34px; }
+  .idea-toggle { padding: 0; justify-content: center; }
+}
+.search-start { text-align: center; padding: 48px 16px 56px; display: grid; justify-items: center; gap: 8px; grid-column: 1 / -1; }
+.search-start .ico { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: #F1F1EC; color: var(--ink-2); margin-bottom: 6px; }
+.search-start .ico .lucide { width: 24px; height: 24px; }
+.search-start h3 { font-size: 18px; letter-spacing: -0.02em; }
+.search-start p { color: var(--ink-2); font-size: 14.5px; }
+.search-start .hero-chips { margin: 12px 0 14px; width: auto; }
+@media (max-width: 600px) { .search-start .hero-chips { flex-wrap: wrap; justify-content: center; overflow: visible; margin: 12px 0 14px; padding: 0; width: auto; } }
+
+#count:not(:empty) + .alerts-link::before { content: "·"; margin: 0 6px; color: var(--ink-3); text-decoration: none; display: inline-block; }
+
+/* v14 — calmer pages */
+body:not(.show-footer) .site-footer { display: none; }
+.about-meta { justify-content: flex-start; margin: 0 0 8px; }
+.explore-switch + .toolbar, .explore-switch + .idea-note + .drawer-backdrop { margin-top: 18px; }
+.me-switch.explore-switch { margin-bottom: 16px; }
+.page-head:has(h1:only-child) { padding-bottom: 16px; }
+.alert-btn { position: relative; }
+.alert-btn .fcount { margin-left: 2px; }
+@media (max-width: 600px) { .alert-btn .fcount { position: absolute; top: -6px; right: -6px; margin: 0; box-shadow: 0 0 0 2px var(--bg); } }
+.alert-btn span.fcount { display: inline-grid !important; }
