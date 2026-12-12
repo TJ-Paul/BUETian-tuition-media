@@ -40,6 +40,8 @@ window.DEMO = (() => {
     g4: { id: 'g4', name: 'Mr. Tanvir Mahmud', short: 'T. Mahmud' },
     g5: { id: 'g5', name: 'Mrs. Rokeya Begum', short: 'R. Begum' },
     g6: { id: 'g6', name: 'Mr. Imran Chowdhury', short: 'I. Chowdhury' },
+    g7: { id: 'g7', name: 'Mrs. Nadia Ferdous', short: 'N. Ferdous' },
+    g8: { id: 'g8', name: 'Guardian (via relay)', short: 'Guardian' },
   };
 
   const tutors = {
@@ -50,7 +52,37 @@ window.DEMO = (() => {
     t4: { id: 't4', name: 'Ayon Saha', short: 'Ayon S.', dept: 'CE', batch: '22', rating: 4.6, done: 2, strengths: ['General Math', 'Science (all)'], bio: 'Friendly approach for younger students. Homework-first routine.' },
     t5: { id: 't5', name: 'Mehnaz Karim', short: 'Mehnaz K.', dept: 'Arch', batch: '21', rating: 4.9, done: 5, strengths: ['English', 'Mathematics'], bio: 'Cambridge curriculum experience. Clear written feedback.' },
     t6: { id: 't6', name: 'Shafin Hossain', short: 'Shafin H.', dept: 'IPE', batch: '20', rating: 4.8, done: 7, strengths: ['Further Math', 'Physics'], bio: 'A Level specialist. Past-paper drills every week.' },
+    t7: { id: 't7', name: 'Farhan Kabir', short: 'Farhan K.', dept: 'EEE', batch: '21', rating: 4.9, done: 8, strengths: ['Physics', 'Higher Math'], bio: 'Board-topper style notes and weekly mock exams. I teach the why before the formula.' },
+    t8: { id: 't8', name: 'Raisa Tabassum', short: 'Raisa T.', dept: 'CSE', batch: '22', rating: 4.8, done: 3, strengths: ['ICT', 'Mathematics', 'English'], bio: 'Calm, structured lessons for O Level and English-version students. Progress report every month.' },
+    t9: { id: 't9', name: 'Nafis Iqbal', short: 'Nafis I.', dept: 'ME', batch: '21', rating: 4.7, done: 5, strengths: ['General Math', 'Physics', 'Chemistry'], bio: 'SSC science specialist. Short daily practice sets so nothing piles up before exams.' },
+    t10: { id: 't10', name: 'Tasnia Mim', short: 'Tasnia M.', dept: 'URP', batch: '22', rating: 5.0, done: 4, strengths: ['Bangla', 'English', 'Science (all)'], bio: 'Patient with younger children. Reading habits, handwriting and homework routines.' },
+    t11: { id: 't11', name: 'Sakib Hasan', short: 'Sakib H.', dept: 'CE', batch: '20', rating: 4.9, done: 11, strengths: ['Mathematics', 'Physics'], bio: 'Engineering admission coach for three seasons. Timed question banks and doubt sessions.' },
   };
+
+  // Public tutor listings ("find a tutor"). days: 0 = Sat … 6 = Fri
+  const listings = {
+    t0: { headline: 'CSE ’21 · HSC Physics, Higher Math & ICT', gender: 'Male', levels: ['ssc', 'hsc', 'admission'], mediums: ['Bangla medium', 'English version'], rate: [7000, 10000], days: [1, 3, 5], time: 'Evenings', mode: ['Home', 'Online'], reviews: 12, response: 'within 1 hour', joined: 'Mar 2024', highlights: ['Six tuitions completed, four were HSC', 'Students averaged A in Physics last session', 'Shares weekly progress notes'] },
+    t1: { headline: 'Physics with diagrams, from Class 9 to HSC', gender: 'Female', levels: ['ssc', 'hsc'], mediums: ['Bangla medium', 'English version'], rate: [7000, 9000], days: [0, 2, 4], time: 'After 5 PM', mode: ['Home'], reviews: 6, response: 'within 2 hours', joined: 'Jul 2025', highlights: ['Weekly progress notes for guardians', 'Visual, diagram-first explanations'], areas: ['Azimpur', 'Lalbagh', 'Dhanmondi', 'Palashi'], available: true },
+    t2: { headline: 'Five years of HSC Higher Math and Chemistry', gender: 'Male', levels: ['hsc', 'admission'], mediums: ['Bangla medium'], rate: [9000, 12000], days: [1, 3, 5], time: 'Evenings', mode: ['Home'], reviews: 15, response: 'within 3 hours', joined: 'Jan 2024', highlights: ['Nine tuitions completed', 'Chapter-by-chapter plans shared up front'], areas: ['Dhanmondi', 'Mohammadpur', 'Azimpur'], available: false },
+    t3: { headline: 'Organic chemistry made calm — SSC to HSC', gender: 'Female', levels: ['ssc', 'hsc'], mediums: ['Bangla medium', 'English version'], rate: [8000, 10000], days: [0, 1, 3], time: 'Afternoons', mode: ['Home', 'Online'], reviews: 5, response: 'within 1 hour', joined: 'Feb 2025', highlights: ['Regular mock tests', 'Biology diagrams practice'], areas: ['Lalbagh', 'Azimpur', 'Palashi', 'Wari'], available: true },
+    t4: { headline: 'Friendly tutor for Class 1–8, all subjects', gender: 'Male', levels: ['primary', 'junior'], mediums: ['Bangla medium'], rate: [4000, 6000], days: [0, 2, 4, 5], time: 'After 4 PM', mode: ['Home'], reviews: 3, response: 'within 4 hours', joined: 'Sep 2025', highlights: ['Homework-first routine', 'Reading practice every class'], areas: ['Mirpur', 'Mohammadpur'], available: true },
+    t5: { headline: 'O Level English & Maths, Cambridge experience', gender: 'Female', levels: ['junior', 'olevel'], mediums: ['English medium', 'English version'], rate: [10000, 14000], days: [5, 6], time: 'Weekends', mode: ['Home', 'Online'], reviews: 9, response: 'within 2 hours', joined: 'Nov 2024', highlights: ['Past-paper based lessons', 'Clear written feedback after each class'], areas: ['Gulshan', 'Banani', 'Bashundhara'], available: true },
+    t6: { headline: 'A Level Further Math & Physics specialist', gender: 'Male', levels: ['olevel', 'alevel'], mediums: ['English medium'], rate: [14000, 18000], days: [5, 6], time: 'Weekends', mode: ['Home', 'Online'], reviews: 11, response: 'within 1 hour', joined: 'Jun 2024', highlights: ['Edexcel and Cambridge past papers weekly', 'Seven tuitions completed'], areas: ['Gulshan', 'Banani', 'Uttara'], available: true },
+    t7: { headline: 'HSC Physics & Higher Math — understand, then solve', gender: 'Male', levels: ['ssc', 'hsc', 'admission'], mediums: ['Bangla medium'], rate: [8000, 11000], days: [0, 2, 4], time: 'Evenings', mode: ['Home'], reviews: 14, response: 'within 1 hour', joined: 'Dec 2023', highlights: ['Eight tuitions completed', 'Weekly mock exams with marking'], areas: ['Shantinagar', 'Motijheel', 'Rampura', 'Wari'], available: true },
+    t8: { headline: 'O Level ICT, Maths & English — structured and calm', gender: 'Female', levels: ['junior', 'olevel'], mediums: ['English medium', 'English version'], rate: [9000, 12000], days: [1, 3], time: 'After 6 PM', mode: ['Home', 'Online'], reviews: 4, response: 'within 2 hours', joined: 'Apr 2025', highlights: ['Monthly progress report', 'Coding basics for ICT'], areas: ['Uttara', 'Banani', 'Bashundhara'], available: true },
+    t9: { headline: 'SSC science, little and often', gender: 'Male', levels: ['junior', 'ssc'], mediums: ['Bangla medium', 'English version'], rate: [6000, 8000], days: [0, 1, 2, 3], time: 'After Asr', mode: ['Home'], reviews: 7, response: 'within 3 hours', joined: 'Aug 2024', highlights: ['Daily practice sets', 'Exam-week revision plan'], areas: ['Badda', 'Rampura', 'Motijheel'], available: true },
+    t10: { headline: 'Gentle tutor for Class 1–5, Bangla & English', gender: 'Female', levels: ['primary'], mediums: ['Bangla medium', 'English version'], rate: [4000, 5500], days: [0, 1, 2, 3, 4], time: '3–5 PM', mode: ['Home'], reviews: 6, response: 'within 1 hour', joined: 'May 2025', highlights: ['Reading and handwriting routines', 'Parents get a weekly note'], areas: ['Azimpur', 'Lalbagh', 'Dhanmondi'], available: true },
+    t11: { headline: 'Engineering admission coach — three seasons', gender: 'Male', levels: ['hsc', 'admission'], mediums: ['Bangla medium'], rate: [12000, 15000], days: [0, 1, 2, 3, 4], time: 'Flexible', mode: ['Home', 'Online'], reviews: 18, response: 'within 1 hour', joined: 'Oct 2023', highlights: ['Eleven tuitions completed', 'Timed question banks', 'Weekly doubt sessions'], areas: ['Palashi', 'Azimpur', 'Lalbagh', 'Shantinagar'], available: false },
+  };
+
+  // Generic review pool for tutor pages (fictional)
+  const reviewPool = [
+    { by: 'Guardian · Dhanmondi', rating: 5, text: 'Punctual and well prepared. Our daughter’s confidence in Maths has grown a lot.', days: 21 },
+    { by: 'Guardian · Mirpur', rating: 5, text: 'Explains patiently and checks homework every class. Highly recommended.', days: 48 },
+    { by: 'Guardian · Uttara', rating: 4.8, text: 'Clear plan from day one, and we always knew what was covered each week.', days: 90 },
+    { by: 'Guardian · Wari', rating: 5, text: 'Our son actually looks forward to classes now. Results improved in one term.', days: 130 },
+    { by: 'Guardian · Banani', rating: 4.9, text: 'Very professional and friendly. Past-paper practice made a real difference.', days: 200 },
+  ];
 
   const posts = [
     {
@@ -122,7 +154,7 @@ window.DEMO = (() => {
       medium: 'Bangla medium', subjects: ['ICT', 'Higher Math'], institution: 'Sunrise Residential College',
       area: 'Shantinagar', location: 'Near the market', days: 3, time: 'Evening',
       salary: { min: 9000, max: 9000, negotiable: false }, tutorGender: 'Any', studentGender: 'Male',
-      status: 'booked', postedBy: { kind: 'guardian', id: 'g6' }, postedAt: ago(96), start: 'Started',
+      status: 'booked', postedBy: { kind: 'guardian', id: 'g6' }, postedAt: ago(24 * 78), start: 'Started',
       notes: '',
     },
     {
@@ -165,13 +197,29 @@ window.DEMO = (() => {
       status: 'open', postedBy: { kind: 'guardian', id: 'g4' }, postedAt: ago(1), start: 'ASAP',
       notes: 'Second paper focus.',
     },
+    {
+      id: 'p15', title: 'Class 6 — Math & Science', level: 'junior', klass: 'Class 6',
+      medium: 'Bangla medium', subjects: ['Mathematics', 'Science (all)'], institution: 'Meadow Hill School',
+      area: 'Palashi', location: 'Behind the market lane', days: 3, time: 'After 4:00 PM',
+      salary: { min: 5000, max: 5000, negotiable: false }, tutorGender: 'Any', studentGender: 'Male',
+      status: 'booked', postedBy: { kind: 'relay', id: 't0' }, postedAt: ago(24 * 20), start: 'Started',
+      notes: 'Relayed by a BUETian whose schedule was full. Filled within two days.',
+    },
+    {
+      id: 'p16', title: 'Class 10 — Math & Physics', level: 'ssc', klass: 'Class 10',
+      medium: 'Bangla medium', subjects: ['General Math', 'Higher Math', 'Physics'], institution: 'Northbrook High School',
+      area: 'Dhanmondi', location: 'Road 9/A, near the lake side', days: 3, time: 'Evening',
+      salary: { min: 8000, max: 8000, negotiable: false }, tutorGender: 'Any', studentGender: 'Male',
+      status: 'booked', postedBy: { kind: 'guardian', id: 'g1' }, postedAt: ago(24 * 125), start: 'Started',
+      notes: 'Older sibling of our HSC student.',
+    },
   ];
 
   // Applications: tutorId t0 is "you" when signed in as the demo tutor.
   const applications = [
     { id: 'a1', postId: 'p2', tutorId: 't0', status: 'shortlisted', message: 'I can take weekly tests and share progress notes every Friday.', salary: 7000, at: ago(8) },
     { id: 'a2', postId: 'p5', tutorId: 't0', status: 'applied', message: 'Comfortable with Edexcel Further Pure and Mechanics.', salary: 16000, at: ago(20) },
-    { id: 'a3', postId: 'p9', tutorId: 't0', status: 'confirmed', message: 'ICT programming chapters are my strong area.', salary: 9000, at: ago(90) },
+    { id: 'a3', postId: 'p9', tutorId: 't0', status: 'confirmed', message: 'ICT programming chapters are my strong area.', salary: 9000, at: ago(24 * 77) },
     { id: 'a4', postId: 'p11', tutorId: 't0', status: 'declined', message: 'Available Sun–Tue–Thu evenings.', salary: 6000, at: ago(118) },
     // Applicants on the demo guardian's posts (g1 owns p1 and p4)
     { id: 'a5', postId: 'p1', tutorId: 't1', status: 'applied', message: 'Physics numericals are my favourite to teach. Can continue till HSC finals.', salary: 9000, at: ago(4) },
@@ -179,6 +227,37 @@ window.DEMO = (() => {
     { id: 'a7', postId: 'p1', tutorId: 't3', status: 'applied', message: 'Happy to cover Chemistry too. Weekly mock tests included.', salary: 9500, at: ago(2) },
     { id: 'a8', postId: 'p4', tutorId: 't5', status: 'applied', message: 'I enjoy teaching younger students — story-based English practice.', salary: 5000, at: ago(20) },
     { id: 'a9', postId: 'p4', tutorId: 't4', status: 'applied', message: 'Can start on the 1st. Homework-first routine.', salary: 4500, at: ago(12) },
+    { id: 'a10', postId: 'p16', tutorId: 't2', status: 'confirmed', message: 'SSC Physics and Higher Math are my core subjects.', salary: 8000, at: ago(24 * 122) },
+  ];
+
+  // Direct requests: a guardian asks a specific tutor
+  const requests = [
+    { id: 'rq1', tutorId: 't0', guardianId: 'g4', level: 'junior', klass: 'Class 8', subjects: ['Mathematics', 'Science (all)'], days: 3, area: 'Mirpur', salary: 6500, message: 'We saw your profile and liked your teaching approach. Would you be interested in teaching our son?', status: 'pending', at: ago(3) },
+    { id: 'rq2', tutorId: 't6', guardianId: 'g1', level: 'hsc', klass: 'HSC 1st year', subjects: ['Physics'], days: 2, area: 'Dhanmondi', salary: 12000, message: 'Our daughter needs extra help with Physics numericals. Are you available on weekends?', status: 'accepted', at: ago(30) },
+  ];
+
+  // Ongoing tuitions ("engagements"). dow = class days, 0 = Sunday.
+  // One shared record per tuition — the tutor and the guardian both see it.
+  // seedPending: the newest class entry is still waiting for the other side to confirm.
+  const engagements = [
+    { id: 'e4', postId: null, tutorId: 't0', guardianId: 'g1', title: 'HSC 1st year — Higher Math', area: 'Dhanmondi', days: 3, dow: [1, 3, 5], salary: 8000, startedAt: ago(24 * 50), paidThisMonth: false, rating: 5, seedPending: 't' },
+    { id: 'e1', postId: 'p9', tutorId: 't0', guardianId: 'g6', title: 'HSC 2nd year — ICT & Higher Math', area: 'Shantinagar', days: 3, dow: [0, 2, 4], salary: 9000, startedAt: ago(24 * 75), paidThisMonth: false, rating: null, seedPending: 'g' },
+    { id: 'e2', postId: null, tutorId: 't0', guardianId: 'g7', title: 'Class 10 — General & Higher Math', area: 'Azimpur', days: 2, dow: [1, 6], salary: 6000, startedAt: ago(24 * 160), paidThisMonth: true, rating: null },
+    { id: 'e3', postId: 'p16', tutorId: 't2', guardianId: 'g1', title: 'Class 10 — Math & Physics', area: 'Dhanmondi', days: 3, dow: [0, 2, 4], salary: 8000, startedAt: ago(24 * 120), paidThisMonth: true, rating: 5, seedPending: 't' },
+  ];
+
+  // Finished tuitions of the demo tutor
+  const history = [
+    { title: 'Class 8 — Mathematics', area: 'Lalbagh', period: 'Feb – Nov 2025', months: 10, rating: 5 },
+    { title: 'SSC — Physics', area: 'Wari', period: 'Jun – Dec 2024', months: 7, rating: 5 },
+    { title: 'Class 5 — All subjects', area: 'Azimpur', period: 'Mar – Nov 2024', months: 9, rating: 4.8 },
+    { title: 'Admission prep — Math', area: 'Palashi', period: 'Apr – Jun 2024', months: 3, rating: 4.9 },
+  ];
+
+  const reviews = [
+    { by: 'I. Chowdhury', area: 'Shantinagar', rating: 5, text: 'Very organised. Our son actually looks forward to ICT now.', ts: ago(24 * 14) },
+    { by: 'Guardian · Lalbagh', area: 'Lalbagh', rating: 5, text: 'Punctual and patient, with clear monthly progress notes.', ts: ago(24 * 40) },
+    { by: 'Guardian · Wari', area: 'Wari', rating: 5, text: 'Physics marks went up a full grade before the SSC.', ts: ago(24 * 330) },
   ];
 
   const threads = [
@@ -204,6 +283,13 @@ window.DEMO = (() => {
         { by: 'g', text: 'Could you share how you plan the first month?', ts: ago(2) },
       ],
     },
+    {
+      id: 'th4', postId: null, requestId: 'rq2', title: 'Direct request · HSC 1st year, Physics', tutorId: 't6', guardianId: 'g1',
+      messages: [
+        { by: 't', text: 'Thanks for reaching out! I’d be glad to help with Physics numericals. Saturdays work for me.', ts: ago(28) },
+        { by: 'g', text: 'Great. Could you do Saturday at 6 PM for a trial class?', ts: ago(27) },
+      ],
+    },
   ];
 
   const notifications = {
@@ -211,6 +297,7 @@ window.DEMO = (() => {
       { id: 'n1', icon: 'badge-check', text: 'You were shortlisted for "Class 9 — Science group".', ts: ago(7), read: false },
       { id: 'n2', icon: 'message-square', text: 'New message from K. Uddin.', ts: ago(6), read: false },
       { id: 'n3', icon: 'bell-ring', text: '3 new tuitions match your saved filters (HSC · Physics).', ts: ago(12), read: true },
+      { id: 'n6', icon: 'hand', text: 'T. Mahmud asked if you can teach Class 8 Math & Science.', ts: ago(3), read: false },
     ],
     guardian: [
       { id: 'n4', icon: 'user-plus', text: 'Sumaiya I. (ChE ’21) applied to your HSC post.', ts: ago(2), read: false },
@@ -218,5 +305,5 @@ window.DEMO = (() => {
     ],
   };
 
-  return { LEVELS, MEDIUMS, AREAS, SUBJECTS, DEPTS, guardians, tutors, posts, applications, threads, notifications };
+  return { LEVELS, MEDIUMS, AREAS, SUBJECTS, DEPTS, guardians, tutors, listings, reviewPool, requests, posts, applications, threads, notifications, engagements, history, reviews };
 })();

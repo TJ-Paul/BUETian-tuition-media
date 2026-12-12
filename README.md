@@ -31,14 +31,28 @@ The `.nojekyll` file tells Pages to serve the files as they are. All paths are r
 | Post details, privacy note, copy link, report | Click any tuition card |
 | Apply with note, expected salary, available days | **Apply** (as a tutor) |
 | Post a tuition with live preview; relay mode for BUETians | Post a tuition |
-| Demo personas: verified tutor, new (unverified) tutor, guardian | **Sign in** |
+| **Find tutors**: browse verified BUETians who advertise themselves; filter by subject, class, area, tutor gender, budget, availability; save tutors | Find tutors (Explore tab on phones) |
+| Freelancer-style tutor profile: headline, rating, reviews, subjects, classes, areas, free days, rate | Tap any tutor |
+| Direct request → tutor accepts → guardian hires; chat opens on accept, hire adds the tuition to both profiles | **Request** on a tutor profile; **Requests** tab in the tutor dashboard; **Tutors you requested** in the guardian dashboard |
+| Tutors manage their public listing: headline, rate, show/hide | Profile → About (tutor) |
+| **Shared class log**: one record per tuition. Either side marks a class, the other confirms or flags it; payments show who marked them; notifications on both sides | Profile → Tuitions / Tutors (try Tutor and Guardian on *HSC 1st year — Higher Math*) |
+| First-visit role picker: Tutor, New BUETian, Guardian or Just looking | Shown when the link is opened |
+| Instant role switch, no reload | Role button in the top-right |
 | Student verification flow (simulated moderator approval) | Sign in as *New BUETian* |
 | Tutor dashboard: Applied → Shortlisted → Confirmed timeline, *Simulate reply*, fees saved, saved posts | Dashboard (tutor) |
 | Guardian dashboard: shortlist, confirm, decline, change post status | Dashboard (guardian) |
 | Chat that unlocks after shortlisting, with quick replies and auto-replies | Messages |
 | Notifications | Bell icon |
+| **Profile**: active tuitions with a one-tap class log, monthly payment tracking, activity heatmap and streak, earnings chart, past tuitions, badges, reviews, tuitions you shared, availability toggle, edit profile | Profile (tutor) |
+| **Profile**: your tutors, classes held, payments, tutor ratings, posting history | Profile (guardian) |
+| Quick search and one-tap filter chips | Home |
+| Search alerts: save a search on the board, get notified when a new post matches | **Alert me** on Tuitions, listed on Profile |
+| Role menu: switch role, profile, dashboard, messages, reset | Role button in the top-right |
 | **Idea mode**: highlights features and explains them on hover or tap (off by default) | **Idea** button in the header |
-| Reset all demo data | Top strip or footer |
+| Reset all demo data | Role menu or footer |
+| **Explore**: one tuition or tutor per screen, swipe up for the next (arrow keys on desktop); save, share, details and Apply/Request right on the card | Explore (centre tab on phones) |
+| **Search**: full lists of tuitions and tutors with every filter | Search tab |
+| Phone layout: bottom tabs Home · Search · Explore · Inbox · Me, + in the top bar to post, filters as a bottom sheet, inbox → conversation | Any screen under 860px |
 
 ## Structure
 
