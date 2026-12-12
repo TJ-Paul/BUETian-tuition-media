@@ -6,7 +6,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const app = $('#app');
-  const STORE = 'buetian-tuition-demo-v4';
+  const STORE = 'buetian-tuition-demo-v5';
 
   // ---------- helpers ----------
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -35,7 +35,7 @@
   // ---------- state ----------
   function seed() {
     return {
-      v: 4,
+      v: 5,
       role: 'guest', // guest | tutor | guardian
       verified: true,
       posts: structuredClone(D.posts),
@@ -44,11 +44,13 @@
       notifications: structuredClone(D.notifications),
       saved: ['p6', 'p12'],
       savedTutors: ['t7'],
+      interested: [],
+      qa: structuredClone(D.qa),
       requests: structuredClone(D.requests),
       engagements: D.engagements.map((e) => ({ ...structuredClone(e), classes: genClasses(e), paid: genPaid(e) })),
       alerts: [{ id: 'al1', label: 'HSC · Physics', f: { q: 'physics', levels: ['hsc'], mediums: [], area: '', gender: 'Any', minSalary: 0, openOnly: true, savedOnly: false, sort: 'new' }, ts: Date.now() - 864e5 * 12 }],
       profile: {
-        tutor: { bio: D.tutors.t0.bio, subjects: [...D.tutors.t0.strengths], areas: ['Palashi', 'Azimpur', 'Dhanmondi', 'Shantinagar'], available: true, headline: D.listings.t0.headline, rateMin: D.listings.t0.rate[0], rateMax: D.listings.t0.rate[1], listed: true },
+        tutor: { bio: D.tutors.t0.bio, subjects: [...D.tutors.t0.strengths], areas: ['Palashi', 'Azimpur', 'Dhanmondi', 'Shantinagar'], available: true, headline: D.listings.t0.headline, rateMin: D.listings.t0.rate[0], rateMax: D.listings.t0.rate[1], listed: true, ad: structuredClone(D.ads.t0) },
         guardian: { area: 'Dhanmondi', contact: 'In-app chat first', about: 'Two children, Class 5 and HSC 1st year. We value punctuality and regular progress updates.' },
       },
     };
@@ -81,7 +83,7 @@
   }
   let state;
   try { state = JSON.parse(localStorage.getItem(STORE)); } catch { state = null; }
-  if (!state || state.v !== 4) state = seed();
+  if (!state || state.v !== 5) state = seed();
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch { /* storage full or blocked */ } };
 
   const ME_TUTOR = 't0';
@@ -406,7 +408,7 @@
     { label: 'English', set: () => tf.subjects.add('English') },
     { label: 'Dhanmondi', set: () => (tf.area = 'Dhanmondi') },
     { label: 'Female tutor', set: () => (tf.gender = 'Female') },
-    { label: 'Available now', set: () => (tf.availableOnly = true) },
+    { label: 'Online classes', set: () => (tf.mode = 'Online') },
   ];
 
   function renderHome() {
@@ -432,20 +434,21 @@
           <span><b class="mono">${openCount}</b> open tuitions</span><i></i>
           <span><b class="mono">${tk(0)}</b> media fee</span>
         </div>
+        <a class="hero-about" href="#/about"${idea('Why this exists, the fee calculator, how it works, and the FAQ — kept on their own page so Home stays clear.')}>How it works ${ic('arrow-right')}</a>
       </div>
-    </section>
+    </section>`;
 
-    <section class="section-c">
-      <div class="container narrow">
-        <div class="section-head-c">
-          <h2>${g ? 'Top tutors right now' : 'Fresh on the board'}</h2>
-          <a href="${g ? '#/tutors' : '#/tuitions'}" class="link-arrow">${g ? 'All tutors' : 'All tuitions'} ${ic('arrow-right')}</a>
-        </div>
-        ${g ? `<div class="tutor-grid" style="padding-bottom:0">${topTutors.map((t, i) => tutorCard(t, { ideas: i === 0 })).join('')}</div>`
-          : `<div class="post-list">${latest.map((p, i) => postCard(p, { ideas: i === 0 })).join('')}</div>`}
-      </div>
-    </section>
+    $('#hero-search').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (state.role === 'guardian') { resetTf(); tf.q = $('#hero-q').value; location.hash = '#/tutors'; }
+      else { resetFilters(); filters.q = $('#hero-q').value; location.hash = '#/tuitions'; }
+    });
+  }
 
+  // ---------- About (moved off Home to keep it clear) ----------
+  function renderAbout() {
+    app.innerHTML = `
+    <div class="container narrow"><div class="page-head"><h1>How it works</h1><p>Why BUETian Tuition exists, and how it stays free.</p></div></div>
     <section class="section-c">
       <div class="container narrow why">
         <div>
@@ -510,18 +513,12 @@
         </div>
       </div>
     </section>`;
-
     drawSteps('tutor');
     const range = $('#r-range');
     range.addEventListener('input', () => {
       const v = Number(range.value);
       $('#r-sal').textContent = tk(v); $('#r-fee').textContent = '−' + tk(v / 2); $('#r-keep').textContent = tk(v);
       $('#r-range-val').textContent = tk(v); $('#r-year').textContent = tk(v); // 50% of first month × 2 students
-    });
-    $('#hero-search').addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (state.role === 'guardian') { resetTf(); tf.q = $('#hero-q').value; location.hash = '#/tutors'; }
-      else { resetFilters(); filters.q = $('#hero-q').value; location.hash = '#/tuitions'; }
     });
   }
 
@@ -620,7 +617,7 @@
             <button class="btn btn-ghost filter-btn" data-action="toggle-filters"${idea('All filters live in one panel: class, medium, area, tutor preference, minimum salary, open-only and saved-only.')}>${ic('sliders-horizontal')}<span>Filters</span><span class="fcount" id="fcount" hidden></span></button>
             <button class="btn btn-ghost alert-btn" data-action="save-alert" aria-label="Alert me"${idea('Save this search as an alert. New matching tuitions land in your notifications and on your Profile.')}>${ic('bell-plus')}<span>Alert me</span></button>
           </div>
-          <div class="result-meta"><span id="count"></span><div class="active-filters" id="active-filters"></div></div>
+          <div class="result-meta"><span><span id="count"></span>${state.role === 'tutor' && state.alerts.length ? ` · <button class="link-btn" data-action="manage-alerts"${idea('Your saved searches. Open one to apply it, or remove it.')}>${state.alerts.length} alert${state.alerts.length === 1 ? '' : 's'}</button>` : ''}</span><div class="active-filters" id="active-filters"></div></div>
           <div class="post-list" id="list"></div>
         </section>
       </div>
@@ -689,6 +686,16 @@
 
   // ---------- Post a tuition ----------
   function renderPostForm() {
+    if (state.role === 'tutor' && !location.hash.includes('relay=1')) {
+      app.innerHTML = `<div class="container narrow">
+        <div class="page-head"><h1>What would you like to post?</h1><p>Both are free and reach only the right people.</p></div>
+        <div class="choice-grid">
+          <a class="choice" href="#/ad"${idea('Build a poster-style ad about yourself — subjects, areas, results, rate. Guardians find it in Explore and Search.')}><span class="ro-ico">${ic('megaphone')}</span><b>Advertise yourself</b><span>Make a tutor poster guardians can find.</span>${ic('arrow-right', 'choice-go')}</a>
+          <a class="choice" href="#/post?relay=1"><span class="ro-ico">${ic('repeat-2')}</span><b>Relay a tuition</b><span>Share an offer you can’t take with fellow BUETians.</span>${ic('arrow-right', 'choice-go')}</a>
+        </div>
+      </div>`;
+      return;
+    }
     // Who is posting follows the role: tutors relay an offer, everyone else posts as a guardian.
     const relay = state.role === 'tutor';
     const f = { who: relay ? 'relay' : 'guardian', level: 'hsc', klass: 'HSC 1st year', medium: 'Bangla medium', subjects: ['Physics', 'Higher Math'], institution: '', area: 'Dhanmondi', location: '', days: 3, time: 'After 5:00 PM', min: 7000, max: 9000, negotiable: false, tutorGender: 'Any', studentGender: 'Female', start: 'ASAP', notes: '' };
@@ -1092,28 +1099,58 @@
   function tutorListing(id) {
     const t = D.tutors[id]; const L = D.listings[id];
     if (!t || !L) return null;
-    if (id === ME_TUTOR) {
-      const pr = state.profile.tutor;
-      return { ...t, ...L, subjects: pr.subjects, areas: pr.areas, bio: pr.bio, headline: pr.headline || L.headline, rate: [pr.rateMin, pr.rateMax], available: pr.available, listed: pr.listed };
-    }
-    return { ...t, ...L, subjects: t.strengths, listed: true };
+    const own = id === ME_TUTOR; const pr = state.profile.tutor;
+    const A = own ? pr.ad : D.ads[id];
+    const subjects = [...new Set(A.plan.flatMap((r) => r.subjects))];
+    const base = own
+      ? { ...t, ...L, ...A, areas: pr.areas, bio: pr.bio, headline: pr.headline || L.headline, rate: [pr.rateMin, pr.rateMax], available: pr.available && A.slots > 0, listed: pr.listed }
+      : { ...t, ...L, ...A, available: L.available && A.slots > 0, listed: true };
+    return { ...base, subjects: subjects.length ? subjects : t.strengths, levels: [...new Set(A.plan.map((r) => r.level))].length ? [...new Set(A.plan.map((r) => r.level))] : L.levels,
+      online: A.plan.some((r) => r.mode !== 'Offline'), offline: A.plan.some((r) => r.mode !== 'Online') };
   }
+  const interestCount = (t) => t.interested + (state.interested.includes(t.id) ? 1 : 0);
+  const modeLabel = (m) => (m === 'Both' ? 'Online & offline' : m);
+  const PZ_LEVEL = { primary: 'Class 1–5', junior: 'Class 6–8', ssc: 'SSC', hsc: 'HSC', olevel: 'O Level', alevel: 'A Level', admission: 'Admission' };
+  const POSTER_THEMES = [['clean', 'Clean'], ['chalk', 'Chalkboard'], ['notebook', 'Notebook'], ['print', 'Print']];
+
+  // The self-advertisement poster (original styles, rendered in HTML)
+  function posterHTML(t, opts = {}) {
+    const c = !!opts.compact;
+    const plan = c ? t.plan.slice(0, 3) : t.plan;
+    const ranks = (t.ranks || []).filter((r) => r[0] && r[1]).slice(0, c ? 3 : 6);
+    return `<div class="poster theme-${t.theme} ${c ? 'compact' : ''}">
+      <div class="pz-head">
+        <p class="pz-tag">${esc(t.tagline || 'Your headline here')}</p>
+        <span class="pz-slots ${t.slots ? '' : 'full'}">${t.slots ? `${t.slots} slot${t.slots > 1 ? 's' : ''} open` : 'Fully booked'}</span>
+      </div>
+      <div class="pz-id">
+        <span class="pz-avatar">${initials(t.name)}</span>
+        <div><b class="pz-name">${esc(t.name)}</b><span class="pz-dept">BUET · ${t.dept} ’${t.batch}</span></div>
+      </div>
+      <div class="pz-plan">${plan.length ? plan.map((r) => `<div class="pz-row"><b>${esc(PZ_LEVEL[r.level] || shortLevel(r.level))}</b><span>${r.subjects.length ? r.subjects.map(esc).join(' · ') : '—'}</span><em>${modeLabel(r.mode)}</em></div>`).join('') : '<div class="pz-row"><span>Add what you teach</span></div>'}</div>
+      ${ranks.length ? `<div class="pz-ranks">${ranks.map(([e, r]) => `<span><small>${esc(e)}</small><b>${esc(r)}</b></span>`).join('')}</div>` : ''}
+      <div class="pz-foot"><span>${ic('map-pin')}${esc(t.areas.slice(0, 3).join(', ') || 'Areas')}</span><span class="pz-rate">${rateText(t)}<small>/mo</small></span></div>
+    </div>`;
+  }
+
   const allTutors = () => Object.keys(D.listings).map(tutorListing).filter((t) => t && t.listed);
   const myRequest = (tid) => state.requests.find((r) => r.tutorId === tid && r.guardianId === ME_GUARDIAN && r.status !== 'declined');
   const reviewsFor = (t) => t.id === ME_TUTOR ? D.reviews.map((r) => ({ ...r, days: Math.round((Date.now() - r.ts) / 864e5) }))
     : [0, 1, 2].map((i) => D.reviewPool[(Number(t.id.slice(1)) + i) % D.reviewPool.length]);
 
-  const tf = { q: '', subjects: new Set(), levels: new Set(), area: '', gender: 'Any', maxRate: 0, availableOnly: false, savedOnly: false, sort: 'rating' };
-  function resetTf() { tf.subjects.clear(); tf.levels.clear(); Object.assign(tf, { q: '', area: '', gender: 'Any', maxRate: 0, availableOnly: false, savedOnly: false, sort: 'rating' }); }
+  const tf = { q: '', subjects: new Set(), levels: new Set(), area: '', gender: 'Any', mode: 'Any', maxRate: 0, availableOnly: false, savedOnly: false, sort: 'rating' };
+  function resetTf() { tf.subjects.clear(); tf.levels.clear(); Object.assign(tf, { q: '', area: '', gender: 'Any', mode: 'Any', maxRate: 0, availableOnly: false, savedOnly: false, sort: 'rating' }); }
 
   function filteredTutors() {
     const q = tf.q.trim().toLowerCase();
     const list = allTutors().filter((t) => {
-      if (q && ![t.name, t.dept, t.headline, t.bio, ...t.subjects, ...t.areas, ...t.mediums, ...t.levels.map((l) => D.LEVELS[l])].join(' ').toLowerCase().includes(q)) return false;
+      if (q && ![t.name, t.dept, t.headline, t.tagline, t.bio, t.prefer, ...t.subjects, ...t.areas, ...t.mediums, ...t.levels.map((l) => D.LEVELS[l])].join(' ').toLowerCase().includes(q)) return false;
       if (tf.subjects.size && ![...tf.subjects].some((x) => t.subjects.includes(x))) return false;
       if (tf.levels.size && ![...tf.levels].some((x) => t.levels.includes(x))) return false;
       if (tf.area && !t.areas.includes(tf.area)) return false;
       if (tf.gender !== 'Any' && t.gender !== tf.gender) return false;
+      if (tf.mode === 'Online' && !t.online) return false;
+      if (tf.mode === 'Offline' && !t.offline) return false;
       if (tf.maxRate && t.rate[0] > tf.maxRate) return false;
       if (tf.availableOnly && !t.available) return false;
       if (tf.savedOnly && !state.savedTutors.includes(t.id)) return false;
@@ -1135,12 +1172,12 @@
         </div>
         <button class="save-btn ${saved ? 'saved' : ''}" data-action="save-tutor" data-id="${t.id}" aria-label="${saved ? 'Remove from saved' : 'Save tutor'}"${opts.ideas ? idea('Save tutors to compare later. Use the "Saved only" filter to see them together.') : ''}>${ic(saved ? 'bookmark-check' : 'bookmark')}</button>
       </div>
-      <p class="tc-headline">${esc(t.headline)}</p>
+      <p class="tc-headline">${esc(t.tagline || t.headline)}</p>
       <div class="tc-tags">${t.subjects.slice(0, 3).map((x) => `<span class="chip">${esc(x)}</span>`).join('')}${t.subjects.length > 3 ? `<span class="chip chip-quiet">+${t.subjects.length - 3}</span>` : ''}</div>
       <div class="tc-foot">
         <div class="tc-price"><span class="mono">${rateText(t)}</span><span class="subtle">/mo</span></div>
         ${rq ? `<span class="pill ${rq.status === 'pending' ? 'applied' : 'confirmed'}">${rq.status === 'pending' ? 'Requested' : rq.status === 'hired' ? 'Hired' : 'Interested'}</span>`
-          : `<span class="tc-avail ${t.available ? 'on' : ''}">${t.available ? 'Available' : 'Fully booked'}</span>`}
+          : `<span class="tc-avail ${t.available ? 'on' : ''}">${t.available ? `${t.slots} slot${t.slots > 1 ? 's' : ''} open` : 'Fully booked'}</span>`}
       </div>
     </article>`;
   }
@@ -1160,6 +1197,7 @@
         <div class="f-group"><h4>Subject</h4><div class="chip-select" id="tf-subjects">${D.SUBJECTS.map((x) => `<button type="button" data-v="${x}" class="${tf.subjects.has(x) ? 'on' : ''}">${x}</button>`).join('')}</div></div>
         <div class="f-group"><h4>Class</h4>${Object.entries(D.LEVELS).map(([k, v]) => `<label class="check"><input type="checkbox" data-tf="level" value="${k}" ${tf.levels.has(k) ? 'checked' : ''}/>${v}</label>`).join('')}</div>
         <div class="f-group"><h4>Area</h4><select class="select" data-tf="area" style="width:100%"><option value="">All areas</option>${D.AREAS.map((a) => `<option ${tf.area === a ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
+        <div class="f-group"><h4>Classes</h4><div class="seg" id="tf-mode">${['Any', 'Online', 'Offline'].map((m) => `<button type="button" data-v="${m}" class="${tf.mode === m ? 'active' : ''}">${m}</button>`).join('')}</div></div>
         <div class="f-group"><h4>Tutor</h4><div class="seg" id="tf-gender">${['Any', 'Male', 'Female'].map((g) => `<button type="button" data-v="${g}" class="${tf.gender === g ? 'active' : ''}">${g}</button>`).join('')}</div></div>
         <div class="f-group"><h4>Budget</h4><div class="range-wrap"><span class="range-val" id="tf-rate-val">${tf.maxRate ? 'Starts under ' + tk(tf.maxRate) : 'Any'}</span><input type="range" min="0" max="16000" step="1000" value="${tf.maxRate}" data-tf="maxRate" aria-label="Budget"/></div></div>
         <div class="f-group">
@@ -1191,6 +1229,7 @@
     });
     fEl.addEventListener('input', (e) => { if (e.target.dataset.tf === 'maxRate') { tf.maxRate = Number(e.target.value); $('#tf-rate-val').textContent = tf.maxRate ? 'Starts under ' + tk(tf.maxRate) : 'Any'; updateTutors(); } });
     $('#tf-subjects').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; b.classList.toggle('on'); b.classList.contains('on') ? tf.subjects.add(b.dataset.v) : tf.subjects.delete(b.dataset.v); updateTutors(); });
+    $('#tf-mode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; tf.mode = b.dataset.v; $$('#tf-mode button').forEach((x) => x.classList.toggle('active', x === b)); updateTutors(); });
     $('#tf-gender').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; tf.gender = b.dataset.v; $$('#tf-gender button').forEach((x) => x.classList.toggle('active', x === b)); updateTutors(); });
     $('#tq').addEventListener('input', (e) => { tf.q = e.target.value; updateTutors(); });
     $('#tsort').addEventListener('change', (e) => { tf.sort = e.target.value; updateTutors(); });
@@ -1205,6 +1244,7 @@
     tf.levels.forEach((x) => chips.push(['level', x, D.LEVELS[x].replace(/ \(.*\)/, '')]));
     if (tf.area) chips.push(['area', '', tf.area]);
     if (tf.gender !== 'Any') chips.push(['gender', '', tf.gender + ' tutor']);
+    if (tf.mode !== 'Any') chips.push(['mode', '', tf.mode]);
     if (tf.maxRate) chips.push(['maxRate', '', 'Under ' + tk(tf.maxRate)]);
     if (tf.availableOnly) chips.push(['availableOnly', '', 'Available']);
     if (tf.savedOnly) chips.push(['savedOnly', '', 'Saved']);
@@ -1216,60 +1256,110 @@
     icons();
   }
 
+  let tutorTab = 'overview'; let lastTutorId = null; let answeringQ = null;
   function renderTutorPage(id) {
     const t = tutorListing(id);
     if (!t) { location.hash = '#/tutors'; return; }
+    if (lastTutorId !== id) {
+      tutorTab = 'overview'; lastTutorId = id; answeringQ = null;
+      if (id === ME_TUTOR && state.role !== 'tutor') { state.profile.tutor.ad.views++; save(); }
+    }
     const own = state.role === 'tutor' && id === ME_TUTOR;
     const rq = state.role === 'guardian' ? myRequest(id) : null;
     const saved = state.savedTutors.includes(id);
+    const isInt = state.interested.includes(id);
     const reviews = reviewsFor(t);
+    const qas = state.qa.filter((q) => q.tutorId === id).sort((a, b) => b.ts - a.ts);
     let cta;
-    if (own) cta = `<button class="btn btn-ghost btn-block" data-action="edit-profile">${ic('pencil')}Edit my listing</button>`;
+    if (own) cta = `<a class="btn btn-primary btn-block" href="#/ad">${ic('pencil')}Edit my ad</a>`;
     else if (!rq) cta = `<button class="btn btn-primary btn-block" data-action="request-tutor" data-id="${id}"${idea('Send a direct request with your child’s class, subjects and an offer. The tutor accepts or declines — no media in between.')}>${ic('send')}Request ${esc(t.short.split(' ')[0])}</button>`;
     else if (rq.status === 'pending') cta = `<button class="btn btn-ghost btn-block" disabled>${ic('clock')}Request sent</button>`;
     else if (rq.status === 'accepted') cta = `<div class="cta-pair"><button class="btn btn-accent" data-action="hire-request" data-id="${rq.id}">${ic('check')}Hire</button><button class="btn btn-ghost" data-action="chat-request" data-id="${rq.id}">${ic('message-square')}Chat</button></div>`;
     else cta = `<div class="cta-pair"><span class="pill confirmed" style="justify-content:center">${ic('circle-check')}Hired</span><button class="btn btn-ghost" data-action="chat-request" data-id="${rq.id}">${ic('message-square')}Chat</button></div>`;
-    const days = DAYS.map((d, i) => `<span class="day ${t.days.includes(i) ? 'on' : ''}">${d}</span>`).join('');
+    const interestBtn = (cls = '') => own ? '' : `<button class="btn btn-ghost interest-btn ${isInt ? 'on' : ''} ${cls}" data-action="interested" data-id="${id}" aria-pressed="${isInt}"${idea('Like a reaction on a post: shows the tutor you’re interested, without committing. They see how many guardians are interested.')}>${ic('hand-heart')}<span>${interestCount(t)}</span></button>`;
+    const unanswered = qas.filter((q) => !q.answer).length;
+
+    let body = '';
+    if (tutorTab === 'overview') {
+      body = pSec('About', '', `<p class="tp-bio">${esc(t.bio)}</p>${t.approach.length ? `<h3 class="tp-sub">How students benefit</h3><ul class="tp-highlights">${t.approach.map((h) => `<li>${ic('check')}${esc(h)}</li>`).join('')}</ul>` : ''}`)
+        + pSec('Teaching plan', '', `<div class="plan-table">${t.plan.map((r) => `<div class="plan-row"><b>${esc(D.LEVELS[r.level])}</b><span>${r.subjects.map(esc).join(', ')}</span><span class="mode-chip ${r.mode.toLowerCase()}">${modeLabel(r.mode)}</span></div>`).join('')}</div>
+            ${t.onlineMin > 1 ? `<p class="tp-note">${ic('users')}Online batches need at least ${t.onlineMin} students.</p>` : ''}${t.prefer ? `<p class="tp-note">${ic('target')}${esc(t.prefer)}</p>` : ''}`, 'What they teach at each level, and whether it is online, offline or both.')
+        + pSec('Payment', '', `<p><span class="mono tp-rate">${rateText(t)}</span><span class="subtle"> /month</span></p><p class="tp-note">${ic('banknote')}${esc(t.payNote)}</p>`)
+        + pSec('Where & when', '', `<div class="tag-list">${t.areas.map((a) => `<span class="chip chip-quiet">${ic('map-pin')}${esc(a)}</span>`).join('')}</div><div class="days">${DAYS.map((d, i) => `<span class="day ${t.days.includes(i) ? 'on' : ''}">${d}</span>`).join('')}</div><p class="subtle" style="font-size:13.5px;margin-top:8px">${esc(t.time)}</p>`);
+    } else if (tutorTab === 'record') {
+      const a = t.academics || {};
+      body = (t.ranks && t.ranks.length ? pSec('Admission results', '', `<div class="rank-grid">${t.ranks.map(([e, r]) => `<div><small>${esc(e)}</small><b class="mono">${esc(r)}</b></div>`).join('')}</div>`, 'Merit positions in university admission tests — common in tutor posts, shown here as the tutor entered them.') : '')
+        + pSec('Academics', '', `<dl class="tp-dl"><div><dt>SSC</dt><dd>${esc(a.ssc || '—')}${a.school ? ` · ${esc(a.school)}` : ''}</dd></div><div><dt>HSC</dt><dd>${esc(a.hsc || '—')}${a.college ? ` · ${esc(a.college)}` : ''}</dd></div>${a.scholarship ? `<div><dt>Award</dt><dd>${esc(a.scholarship)}</dd></div>` : ''}<div><dt>Now</dt><dd>BUET · ${t.dept} ’${t.batch}</dd></div></dl>`)
+        + pSec('Experience', `${t.done} tuitions taken`, `<ul class="tp-highlights">${t.experience.map((h) => `<li>${ic('check')}${esc(h)}</li>`).join('')}</ul>`)
+        + pSec('Verified', '', `<div class="card card-pad tips"><p>${ic('id-card')}Student ID checked by a moderator</p><p>${ic('mail-check')}BUET email confirmed</p><p>${ic('calendar')}Member since ${t.joined}</p></div>`);
+    } else if (tutorTab === 'reviews') {
+      body = reviews.map((r) => `<figure class="review"><div class="stars">${ic('star')}${ic('star')}${ic('star')}${ic('star')}${ic('star')}</div><blockquote>${esc(r.text)}</blockquote><figcaption>${esc(r.by)} · ${r.days < 31 ? r.days + 'd ago' : Math.round(r.days / 30) + 'mo ago'}</figcaption></figure>`).join('');
+    } else {
+      body = `${own ? '' : `<form class="qa-ask" id="qa-form"${idea('Ask in public, like a comment under a post. The tutor answers here, so other guardians can read it too.')}><input class="input" id="qa-text" maxlength="200" placeholder="Ask ${esc(t.short.split(' ')[0])} a question" autocomplete="off"/><button class="btn btn-primary" type="submit" aria-label="Ask">${ic('send')}</button></form>`}
+        <div class="qa-list">${qas.length ? qas.map((q) => `<div class="qa-item">
+          <div class="qa-q"><b>${esc(q.name)}</b><span class="subtle"> · ${ago(q.ts)}</span><p>${esc(q.text)}</p></div>
+          ${q.answer ? `<div class="qa-a"><span class="avatar ${tone(id)}">${initials(t.name)}</span><p>${esc(q.answer)}</p></div>`
+            : own ? (answeringQ === q.id ? `<form class="qa-answer" data-q="${q.id}"><input class="input" maxlength="240" placeholder="Write your answer" autocomplete="off" autofocus/><button class="btn btn-primary btn-sm" type="submit">Post</button></form>` : `<button class="btn btn-ghost btn-sm" data-action="answer-q" data-id="${q.id}">${ic('reply')}Answer</button>`)
+            : `<p class="qa-wait">Waiting for ${esc(t.short.split(' ')[0])} to answer</p>`}
+        </div>`).join('') : `<p class="subtle" style="font-size:14px">No questions yet.</p>`}</div>`;
+    }
 
     app.innerHTML = `
     <div class="container narrow tutor-page">
       <a href="#/tutors" class="back-link">${ic('arrow-left')}All tutors</a>
-      ${own ? `<div class="privacy-note" style="margin-bottom:18px">${ic('eye')}<span>This is your public listing — what guardians see. ${state.profile.tutor.listed ? '' : '<b>It is hidden right now.</b>'}</span></div>` : ''}
+      ${own ? `<div class="privacy-note" style="margin-bottom:16px">${ic('chart-no-axes-column')}<span><b>${t.views}</b> views · <b>${interestCount(t)}</b> interested · <b>${qas.length}</b> questions${unanswered ? ` (${unanswered} to answer)` : ''}${state.profile.tutor.listed ? '' : ' · <b>hidden from guardians</b>'}</span></div>` : ''}
       <div class="tp-grid">
         <div class="tp-main">
-          <section class="tp-hero">
-            <span class="avatar xl ${tone(t.id)}">${initials(t.name)}</span>
-            <div style="min-width:0">
-              <h1>${esc(t.short)}</h1>
-              <div class="p-sub"><span class="verified">${ic('badge-check')}Verified BUETian</span><span>${t.dept} ’${t.batch}</span></div>
-            </div>
+          ${posterHTML(t)}
+          <div class="tp-meta">
+            <span class="tc-rate">${ic('star')}${t.rating.toFixed(1)}</span><span class="subtle">${t.reviews} reviews</span><span class="dot"></span>
+            <span>${t.done} tuitions</span><span class="dot"></span><span>Replies ${esc(t.response)}</span>
             <button class="save-btn ${saved ? 'saved' : ''}" data-action="save-tutor" data-id="${id}" aria-label="${saved ? 'Remove from saved' : 'Save tutor'}">${ic(saved ? 'bookmark-check' : 'bookmark')}</button>
-          </section>
-          <p class="tp-headline">${esc(t.headline)}</p>
-          ${stats3([[`${t.rating.toFixed(1)}`, `${t.reviews} reviews`], [t.done, 'Tuitions taken'], [t.response.replace('within ', ''), 'Replies within']])}
-          ${note('A freelancing-style profile. Tutors write their own headline, bio, subjects, areas, rate and availability from their Profile. Reviews come from guardians after a tuition.')}
-          ${pSec('About', '', `<p class="muted tp-bio">${esc(t.bio)}</p><ul class="tp-highlights">${t.highlights.map((h) => `<li>${ic('check')}${esc(h)}</li>`).join('')}</ul>`)}
-          ${pSec('Teaches', '', `<div class="tag-list">${t.subjects.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div>
-            <dl class="tp-dl"><div><dt>Classes</dt><dd>${t.levels.map((l) => D.LEVELS[l]).join(', ')}</dd></div><div><dt>Medium</dt><dd>${t.mediums.join(', ')}</dd></div><div><dt>Mode</dt><dd>${t.mode.join(' or ')}</dd></div></dl>`)}
-          ${pSec('Where & when', '', `<div class="tag-list">${t.areas.map((a) => `<span class="chip chip-quiet">${ic('map-pin')}${esc(a)}</span>`).join('')}</div>
-            <div class="days"${idea('Days this tutor is usually free.')}>${days}</div><p class="subtle" style="font-size:13.5px;margin-top:8px">${esc(t.time)}</p>`)}
-          ${pSec('Reviews', `${t.rating.toFixed(1)} average`, reviews.map((r) => `<figure class="review"><div class="stars">${ic('star')}${ic('star')}${ic('star')}${ic('star')}${ic('star')}</div><blockquote>${esc(r.text)}</blockquote><figcaption>${esc(r.by)} · ${r.days < 31 ? r.days + 'd ago' : Math.round(r.days / 30) + 'mo ago'}</figcaption></figure>`).join(''))}
-          ${pSec('Verified', '', `<div class="card card-pad tips"><p>${ic('id-card')}Student ID checked by a moderator</p><p>${ic('mail-check')}BUET email confirmed</p><p>${ic('calendar')}Member since ${t.joined}</p></div>`)}
+            <button class="save-btn" data-action="share-tutor" data-id="${id}" aria-label="Share">${ic('share-2')}</button>
+          </div>
+          ${note('This is a tutor’s self-advertisement — the kind usually posted on social media, built right here with the Ad builder. Guardians can show interest, ask public questions, or request directly.')}
+          <div class="seg-tabs" role="tablist">${[['overview', 'Overview'], ['record', 'Record'], ['reviews', 'Reviews'], ['qa', `Q&A${qas.length ? ' · ' + qas.length : ''}`]].map(([k, l]) => `<button role="tab" class="${tutorTab === k ? 'active' : ''}" data-action="tutor-tab" data-tab="${k}">${l}</button>`).join('')}</div>
+          <div class="p-body">${body}</div>
         </div>
         <aside class="tp-side">
-          <div class="card tp-action"${idea('Starting rate per month. The final salary is agreed directly between you and the tutor.')}>
+          <div class="card tp-action">
             <div class="tp-price"><span class="mono">${rateText(t)}</span><span class="subtle">/month</span></div>
-            <div class="tc-avail ${t.available ? 'on' : ''}" style="margin:6px 0 16px">${t.available ? 'Available for new tuitions' : 'Fully booked right now'}</div>
+            <div class="tc-avail ${t.available ? 'on' : ''}" style="margin:6px 0 16px">${t.slots ? `${t.slots} slot${t.slots > 1 ? 's' : ''} open` : 'Fully booked right now'}</div>
             ${cta}
+            ${interestBtn('btn-block')}
             <p class="tp-fine">${ic('shield-check')}Free to request. No media fee, ever.</p>
           </div>
         </aside>
       </div>
       <div class="tp-bar">
-        <div><span class="mono">${rateText(t)}</span><span class="subtle">/mo</span></div>
+        ${interestBtn()}
+        <div class="tp-bar-price"><span class="mono">${rateText(t)}</span><span class="subtle">/mo</span></div>
         ${cta.replace(/btn-block/g, '')}
       </div>
     </div>`;
+
+    const qf = $('#qa-form');
+    qf && qf.addEventListener('submit', (e) => {
+      e.preventDefault(); const text = $('#qa-text').value.trim(); if (!text) return;
+      const name = state.role === 'guardian' ? D.guardians[ME_GUARDIAN].short : state.role === 'tutor' ? 'A fellow BUETian' : 'Visitor';
+      const q = { id: uid('q'), tutorId: id, by: state.role === 'guardian' ? ME_GUARDIAN : 'gx', name, text, answer: null, ts: Date.now() };
+      state.qa.push(q);
+      if (id === ME_TUTOR) notify('tutor', 'message-circle-question', `New question on your ad: “${text.slice(0, 60)}”`);
+      save(); render(); toast('Question posted. Everyone can see the answer.', 'message-circle-question');
+      if (id !== ME_TUTOR) setTimeout(() => {
+        const qq = state.qa.find((x) => x.id === q.id); if (!qq || qq.answer) return;
+        qq.answer = ['Yes, that works for me. Send a request with the details and I’ll confirm.', 'Good question — yes. I usually start with a short diagnostic class.', 'I can manage that. Let’s talk details after you send a request.'][Math.floor(Math.random() * 3)];
+        save(); if (location.hash === '#/tutor/' + id) render();
+        toast(`${t.short} answered your question.`, 'reply');
+      }, 2600);
+    });
+    $$('.qa-answer').forEach((f) => f.addEventListener('submit', (e) => {
+      e.preventDefault(); const v = $('input', f).value.trim(); if (!v) return;
+      const q = state.qa.find((x) => x.id === f.dataset.q); if (!q) return;
+      q.answer = v; answeringQ = null;
+      if (q.by === ME_GUARDIAN) notify('guardian', 'reply', `${t.short} answered your question.`);
+      save(); render(); toast('Answer posted.', 'reply');
+    }));
   }
 
   function openRequest(tid) {
@@ -1399,40 +1489,17 @@
   }
 
   function reelTutor(t, i) {
-    const saved = state.savedTutors.includes(t.id);
+    const saved = state.savedTutors.includes(t.id); const isInt = state.interested.includes(t.id);
     return `<section class="reel" data-i="${i}">
-      <div class="reel-card r-${tone(t.id)}">
-        <div class="reel-top">
-          <span class="tc-avail ${t.available ? 'on' : ''}">${t.available ? 'Available' : 'Fully booked'}</span>
-          <span class="reel-time">Replies ${esc(t.response)}</span>
-        </div>
-        <div class="reel-body">
-          <div class="reel-person">
-            <span class="avatar reel-avatar ${tone(t.id)}">${initials(t.name)}</span>
-            <div style="min-width:0">
-              <h2 class="reel-title">${esc(t.short)} ${ic('badge-check', 'tc-badge')}</h2>
-              <div class="tc-sub"><span>${t.dept} ’${t.batch}</span><span class="dot"></span><span class="tc-rate">${ic('star')}${t.rating.toFixed(1)}</span><span class="subtle">(${t.reviews})</span><span class="dot"></span><span>${t.done} tuitions</span></div>
-            </div>
-          </div>
-          <p class="reel-headline">${esc(t.headline)}</p>
-          <div class="reel-price mono">${rateText(t)}<small>/month</small></div>
-          <div class="reel-facts">
-            <div>${ic('graduation-cap')}<span><small>Teaches</small>${t.levels.map(shortLevel).slice(0, 3).join(', ')}</span></div>
-            <div>${ic('map-pin')}<span><small>Areas</small>${esc(t.areas.slice(0, 3).join(', '))}${t.areas.length > 3 ? ' +' + (t.areas.length - 3) : ''}</span></div>
-            <div>${ic('calendar-days')}<span><small>Free on</small>${t.days.map((d) => DAYS[d]).join(' ')}</span></div>
-            <div>${ic('house')}<span><small>Mode</small>${t.mode.join(' or ')}</span></div>
-          </div>
-          <div class="tag-list">${t.subjects.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div>
-          <p class="reel-notes">“${esc(t.bio)}”</p>
-        </div>
+      <div class="reel-card reel-poster-card">
+        <div class="reel-poster" data-action="open-tutor" data-id="${t.id}"${i === 0 ? idea('Tutors advertise themselves with a poster. Tap it to open the full ad.') : ''}>${posterHTML(t, { compact: true })}</div>
         <div class="reel-foot">
-          <div class="posted-by"><span class="verified">${ic('shield-check')}Student ID verified</span></div>
+          <div class="reel-icons"${i === 0 ? idea('Interested (like a reaction), save for later, share the ad.') : ''}>
+            <button class="ri ${isInt ? 'on' : ''}" data-action="interested" data-id="${t.id}" aria-label="Interested">${ic('hand-heart')}<span>${interestCount(t)}</span></button>
+            <button class="ri ${saved ? 'saved' : ''}" data-action="save-tutor" data-id="${t.id}" aria-label="Save">${ic(saved ? 'bookmark-check' : 'bookmark')}</button>
+            <button class="ri" data-action="share-tutor" data-id="${t.id}" aria-label="Share">${ic('share-2')}</button>
+          </div>
           ${reelTutorCta(t)}
-        </div>
-        <div class="reel-rail"${i === 0 ? idea('Quick actions: save the tutor, share their profile, or open the full profile with reviews.') : ''}>
-          <button class="rail-btn ${saved ? 'saved' : ''}" data-action="save-tutor" data-id="${t.id}" aria-label="Save">${ic(saved ? 'bookmark-check' : 'bookmark')}<span>${saved ? 'Saved' : 'Save'}</span></button>
-          <button class="rail-btn" data-action="share-tutor" data-id="${t.id}" aria-label="Share">${ic('share-2')}<span>Share</span></button>
-          <button class="rail-btn" data-action="open-tutor" data-id="${t.id}" aria-label="Profile">${ic('user-round')}<span>Profile</span></button>
         </div>
       </div>
     </section>`;
@@ -1480,6 +1547,143 @@
     if (reelIdx[feed] > 0) $('#swipe-hint')?.remove();
   }
   const reelStep = (dir) => { const r = $('#reels'); if (r) r.scrollBy({ top: dir * r.clientHeight, behavior: 'smooth' }); };
+
+
+  // ======================================================
+  // AD BUILDER — tutors advertise themselves
+  // ======================================================
+  function renderAdBuilder() {
+    if (state.role !== 'tutor') return gate('Advertise yourself', 'Only verified BUETians can post a tutor ad. Switch to Tutor to try the ad builder.');
+    if (!state.verified) {
+      app.innerHTML = `<div class="container narrow gate"><h1>Verify first</h1><p>Only verified BUETians can advertise. It takes about a minute.</p><button class="btn btn-primary" data-action="verify">${ic('id-card')}Start verification</button></div>`;
+      return;
+    }
+    const pr = state.profile.tutor;
+    const ad = structuredClone(pr.ad);
+    const f = { areas: [...pr.areas], rateMin: pr.rateMin, rateMax: pr.rateMax };
+    const lines = (a) => a.join('\n');
+
+    app.innerHTML = `
+    <div class="container ad-page">
+      <div class="page-head"><h1>Your tutor ad</h1><p>Like a tuition poster, without designing one. Guardians see it in Explore and Search.</p></div>
+      ${note('Everything common in tutor posts has a place here: subjects per level with online/offline, areas, admission results, academics, experience, how students benefit, payment terms and open slots. Your phone number is never shown — guardians reach you through requests and Q&A.')}
+      <div class="compose">
+        <form class="card" id="ad-form" novalidate>
+          <div class="form-section">
+            <h3>Style</h3><p>Pick a look. You can change it any time.</p>
+            <div class="theme-pick" id="ad-theme"${idea('Four original poster styles.')}>${POSTER_THEMES.map(([k, l]) => `<button type="button" data-v="${k}" class="${ad.theme === k ? 'on' : ''}"><span class="sw theme-${k}"></span>${l}</button>`).join('')}</div>
+            <div class="field" style="margin-top:18px"><label for="ad-tag">Headline</label><input class="input" id="ad-tag" maxlength="48" value="${esc(ad.tagline)}" placeholder="e.g. From basics to board top"/><span class="hint">Short and memorable — it’s the biggest text on your poster</span></div>
+          </div>
+          <div class="form-section">
+            <h3>What you teach</h3><p>One row per level. Choose subjects and whether it’s online, offline or both.</p>
+            <div id="ad-plan" class="plan-edit"></div>
+            <button type="button" class="btn btn-ghost btn-sm" id="ad-plan-add">${ic('plus')}Add a level</button>
+            <div class="form-grid" style="margin-top:16px">
+              <div class="field"><label for="ad-min">Online batch minimum</label><select class="select" id="ad-min">${[0, 1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${ad.onlineMin === n ? 'selected' : ''}>${n ? n + ' student' + (n > 1 ? 's' : '') : 'No minimum'}</option>`).join('')}</select></div>
+              <div class="field"><label for="ad-prefer">Who you prefer</label><input class="input" id="ad-prefer" maxlength="80" value="${esc(ad.prefer)}" placeholder="e.g. HSC ’26 and ’27 candidates"/></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <h3>Where & availability</h3><p>Areas for offline classes, and how many students you can still take.</p>
+            <div class="chip-select" id="ad-areas">${D.AREAS.map((a) => `<button type="button" data-v="${a}" class="${f.areas.includes(a) ? 'on' : ''}">${a}</button>`).join('')}</div>
+            <div class="stepper"${idea('Open slots show on your poster. At zero, you appear as fully booked.')}><span>Slots open</span><button type="button" data-step="-1" aria-label="Fewer">${ic('minus')}</button><b class="mono" id="ad-slots">${ad.slots}</b><button type="button" data-step="1" aria-label="More">${ic('plus')}</button></div>
+          </div>
+          <div class="form-section">
+            <h3>Payment</h3><p>A range helps guardians decide quickly.</p>
+            <div class="form-grid">
+              <div class="field"><label for="ad-rmin">From</label><div class="input-prefix"><span>৳</span><input class="input mono" id="ad-rmin" type="number" step="500" min="0" value="${f.rateMin}"/></div></div>
+              <div class="field"><label for="ad-rmax">To</label><div class="input-prefix"><span>৳</span><input class="input mono" id="ad-rmax" type="number" step="500" min="0" value="${f.rateMax}"/></div></div>
+              <div class="field full"><label for="ad-pay">Note</label><input class="input" id="ad-pay" maxlength="90" value="${esc(ad.payNote)}" placeholder="e.g. Negotiable — depends on subjects, distance and number of students"/></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <h3>Results</h3><p>Optional. Admission merit positions and your SSC/HSC record.</p>
+            <div id="ad-ranks" class="rank-edit"></div>
+            <button type="button" class="btn btn-ghost btn-sm" id="ad-rank-add">${ic('plus')}Add a result</button>
+            <div class="form-grid" style="margin-top:16px">
+              <div class="field"><label for="ad-ssc">SSC</label><input class="input" id="ad-ssc" value="${esc(ad.academics.ssc)}" placeholder="GPA 5.00"/></div>
+              <div class="field"><label for="ad-school">School</label><input class="input" id="ad-school" value="${esc(ad.academics.school)}"/></div>
+              <div class="field"><label for="ad-hsc">HSC</label><input class="input" id="ad-hsc" value="${esc(ad.academics.hsc)}" placeholder="GPA 5.00"/></div>
+              <div class="field"><label for="ad-college">College</label><input class="input" id="ad-college" value="${esc(ad.academics.college)}"/></div>
+              <div class="field full"><label for="ad-sch">Scholarship or award <span class="subtle">(optional)</span></label><input class="input" id="ad-sch" value="${esc(ad.academics.scholarship)}"/></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <h3>Experience & approach</h3><p>One point per line.</p>
+            <div class="form-grid">
+              <div class="field full"><label for="ad-exp">Experience</label><textarea class="textarea" id="ad-exp" rows="3">${esc(lines(ad.experience))}</textarea></div>
+              <div class="field full"><label for="ad-app">How students benefit</label><textarea class="textarea" id="ad-app" rows="3">${esc(lines(ad.approach))}</textarea></div>
+            </div>
+          </div>
+          <div class="form-actions"><a class="btn btn-ghost" href="#/profile">Cancel</a><button class="btn btn-primary" type="submit">${ic('megaphone')}${pr.listed ? 'Update ad' : 'Publish ad'}</button></div>
+        </form>
+        <div class="preview-col ad-preview-col">
+          <span class="preview-label">${ic('eye')}Live preview</span>
+          <div id="ad-preview"></div>
+        </div>
+      </div>
+      <div class="ad-bar"><button class="btn btn-ghost" id="ad-preview-btn" type="button">${ic('eye')}Preview</button><button class="btn btn-primary" id="ad-publish-btn" type="button">${ic('megaphone')}${pr.listed ? 'Update' : 'Publish'}</button></div>
+    </div>`;
+
+    const form = $('#ad-form');
+    const listing = () => ({ ...tutorListing(ME_TUTOR), ...ad, areas: f.areas, rate: [f.rateMin, Math.max(f.rateMin, f.rateMax)] });
+    const preview = () => { $('#ad-preview').innerHTML = posterHTML(listing()); icons(); };
+    const read = () => {
+      ad.tagline = $('#ad-tag').value.trim();
+      ad.onlineMin = Number($('#ad-min').value); ad.prefer = $('#ad-prefer').value.trim();
+      f.rateMin = Number($('#ad-rmin').value) || 0; f.rateMax = Number($('#ad-rmax').value) || 0;
+      ad.payNote = $('#ad-pay').value.trim();
+      ad.academics = { ssc: $('#ad-ssc').value.trim(), school: $('#ad-school').value.trim(), hsc: $('#ad-hsc').value.trim(), college: $('#ad-college').value.trim(), scholarship: $('#ad-sch').value.trim() };
+      ad.experience = $('#ad-exp').value.split('\n').map((x) => x.trim()).filter(Boolean);
+      ad.approach = $('#ad-app').value.split('\n').map((x) => x.trim()).filter(Boolean);
+    };
+    function drawPlan() {
+      $('#ad-plan').innerHTML = ad.plan.map((r, i) => `<div class="plan-edit-row" data-i="${i}">
+        <div class="per-top">
+          <select class="select" data-k="level" aria-label="Level">${Object.entries(D.LEVELS).map(([k, v]) => `<option value="${k}" ${k === r.level ? 'selected' : ''}>${v}</option>`).join('')}</select>
+          <div class="seg" data-k="mode">${['Offline', 'Online', 'Both'].map((m) => `<button type="button" data-v="${m}" class="${r.mode === m ? 'active' : ''}">${m}</button>`).join('')}</div>
+          <button type="button" class="icon-btn sm" data-k="remove" aria-label="Remove level">${ic('x')}</button>
+        </div>
+        <div class="chip-select">${D.SUBJECTS.map((x) => `<button type="button" data-k="subject" data-v="${x}" class="${r.subjects.includes(x) ? 'on' : ''}">${x}</button>`).join('')}</div>
+      </div>`).join('') || '<p class="subtle" style="font-size:13.5px;margin-bottom:10px">No levels yet.</p>';
+      icons();
+    }
+    function drawRanks() {
+      $('#ad-ranks').innerHTML = ad.ranks.map(([e, r], i) => `<div class="rank-edit-row" data-i="${i}"><input class="input" data-k="exam" value="${esc(e)}" placeholder="Exam, e.g. BUET" aria-label="Exam"/><input class="input mono" data-k="rank" value="${esc(r)}" placeholder="Position" aria-label="Position"/><button type="button" class="icon-btn sm" data-k="remove" aria-label="Remove result">${ic('x')}</button></div>`).join('');
+      icons();
+    }
+    $('#ad-plan').addEventListener('click', (e) => {
+      const row = e.target.closest('.plan-edit-row'); const b = e.target.closest('button'); if (!row || !b) return;
+      const r = ad.plan[Number(row.dataset.i)];
+      const k = b.dataset.k || b.parentElement.dataset.k;
+      if (k === 'remove') ad.plan.splice(Number(row.dataset.i), 1);
+      else if (k === 'mode') r.mode = b.dataset.v;
+      else if (k === 'subject') { const j = r.subjects.indexOf(b.dataset.v); j >= 0 ? r.subjects.splice(j, 1) : r.subjects.push(b.dataset.v); }
+      drawPlan(); preview();
+    });
+    $('#ad-plan').addEventListener('change', (e) => { const row = e.target.closest('.plan-edit-row'); if (row && e.target.dataset.k === 'level') { ad.plan[Number(row.dataset.i)].level = e.target.value; preview(); } });
+    $('#ad-plan-add').addEventListener('click', () => { ad.plan.push({ level: 'hsc', subjects: [], mode: 'Both' }); drawPlan(); preview(); });
+    $('#ad-ranks').addEventListener('input', (e) => { const row = e.target.closest('.rank-edit-row'); if (!row) return; const i = Number(row.dataset.i); ad.ranks[i][e.target.dataset.k === 'exam' ? 0 : 1] = e.target.value; preview(); });
+    $('#ad-ranks').addEventListener('click', (e) => { const b = e.target.closest('[data-k="remove"]'); if (!b) return; ad.ranks.splice(Number(b.closest('.rank-edit-row').dataset.i), 1); drawRanks(); preview(); });
+    $('#ad-rank-add').addEventListener('click', () => { if (ad.ranks.length >= 6) return toast('Up to six results.', 'info'); ad.ranks.push(['', '']); drawRanks(); $('#ad-ranks .rank-edit-row:last-child input').focus(); });
+    $('#ad-theme').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; ad.theme = b.dataset.v; $$('#ad-theme button').forEach((x) => x.classList.toggle('on', x === b)); preview(); });
+    $('#ad-areas').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; b.classList.toggle('on'); f.areas = $$('#ad-areas .on').map((x) => x.dataset.v); preview(); });
+    $('.stepper').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; ad.slots = Math.max(0, Math.min(9, ad.slots + Number(b.dataset.step))); $('#ad-slots').textContent = ad.slots; preview(); });
+    form.addEventListener('input', () => { read(); preview(); });
+    const publish = () => {
+      read();
+      if (!ad.tagline) { toast('Add a headline first.', 'circle-alert'); $('#ad-tag').focus(); return; }
+      if (!ad.plan.some((r) => r.subjects.length)) { toast('Add at least one subject.', 'circle-alert'); return; }
+      ad.ranks = ad.ranks.filter((r) => r[0].trim() && r[1].trim());
+      pr.ad = ad; pr.areas = f.areas; pr.rateMin = f.rateMin; pr.rateMax = Math.max(f.rateMin, f.rateMax); pr.listed = true;
+      save(); toast('Your ad is live. Guardians can find it in Explore and Search.', 'megaphone');
+      location.hash = '#/tutor/' + ME_TUTOR;
+    };
+    form.addEventListener('submit', (e) => { e.preventDefault(); publish(); });
+    $('#ad-publish-btn').addEventListener('click', publish);
+    $('#ad-preview-btn').addEventListener('click', () => { read(); openModal(`<div class="modal-pad"><h2 style="margin-bottom:16px">Preview</h2>${posterHTML(listing())}</div>`, 'sm'); });
+    drawPlan(); drawRanks(); preview();
+  }
 
   // ======================================================
   // PROFILE
@@ -1573,43 +1777,47 @@
     const confirmed = month.filter((c) => c.ok).length; const waiting = month.length - confirmed;
     const today = dayKey(new Date()); const todayC = e.classes.find((c) => c.d === today && !c.disputed);
     const toConfirm = e.classes.filter((c) => !c.ok && !c.disputed && c.by !== me);
-    const paidBy = e.paid[mk];
+    const paidBy = e.paid[mk]; const paidWho = paidBy ? who(paidBy === true ? 'g' : paidBy) : '';
     const logOpen = openLogs.has(e.id);
     const status = (c) => c.disputed ? `<span class="log-st bad">${ic('circle-x')}Disputed</span>`
       : c.ok ? `<span class="log-st ok">${ic('check-check')}Confirmed</span>`
-      : c.by === me ? `<span class="log-st wait">${ic('clock')}Waiting for ${esc(otherName)}</span>`
+      : c.by === me ? `<span class="log-st wait">${ic('clock')}Waiting</span>`
       : `<span class="log-st wait">${ic('bell-dot')}Needs you</span>`;
     let todayBtn;
-    if (!todayC) todayBtn = `<button class="btn btn-ghost btn-sm" data-action="log-class" data-id="${e.id}"${idea('Tap after each class. It shows up instantly for the other side, who confirms it — so both always agree on how many classes happened.')}>${ic('check')}${tutorSide ? 'Log today’s class' : 'Mark class held'}</button>`;
+    if (!todayC) todayBtn = `<button class="btn btn-primary btn-sm" data-action="log-class" data-id="${e.id}"${idea('Tap after each class. It shows up instantly for the other side, who confirms it — so both always agree on how many classes happened.')}>${ic('check')}${tutorSide ? 'Log today’s class' : 'Mark class held'}</button>`;
     else if (!todayC.ok && todayC.by === me) todayBtn = `<button class="btn btn-ghost btn-sm" data-action="log-class" data-id="${e.id}">${ic('undo-2')}Undo today</button>`;
-    else if (!todayC.ok) todayBtn = '';
+    else if (!todayC.ok) todayBtn = `<span class="today-ok wait">${ic('bell-dot')}Confirm today above</span>`;
     else todayBtn = `<span class="today-ok">${ic('check-check')}Today confirmed</span>`;
 
     return `<article class="eng">
       <div class="eng-top">
         <div style="min-width:0">
           <h4>${esc(e.title)}</h4>
-          <div class="post-sub"><span>${tutorSide ? 'Guardian' : 'Tutor'} · ${esc(otherName)}</span><span class="sep"></span><span>${esc(e.area)}</span><span class="sep"></span><span class="mono">${tk(e.salary)}/mo</span></div>
+          <div class="post-sub"><span>${esc(otherName)}</span><span class="sep"></span><span class="mono">${tk(e.salary)}/mo</span></div>
         </div>
-        <span class="pill ${paidBy ? 'confirmed' : 'shortlisted'}"${idea('Salary for this month. Whoever marks it paid, both sides see it — with who marked it.')}>${ic(paidBy ? 'circle-check' : 'clock')}${paidBy ? 'Paid' : 'Due'} · ${monthName().slice(0, 3)}</span>
+        <button class="pill pay-pill ${paidBy ? 'confirmed' : 'shortlisted'}" data-action="toggle-paid" data-id="${e.id}" title="${paidBy ? `Marked paid by ${paidWho} — tap to undo` : `Tap to mark ${monthName()} ${tutorSide ? 'received' : 'paid'}`}"${idea('This month’s salary. Tap to mark it paid — both sides see it, with who marked it.')}>${ic(paidBy ? 'circle-check' : 'clock')}${paidBy ? 'Paid' : 'Due'} · ${monthName().slice(0, 3)}</button>
       </div>
-      ${toConfirm.length ? `<div class="confirm-box"${idea('The other side marked a class. Confirm it, or say it didn’t happen — nothing is counted silently.')}>${toConfirm.slice(-3).map((c) => `<div class="confirm-row">
-          <span class="cr-text">${ic('bell-dot')}<span><b>${esc(who(c.by))}</b> marked <b>${fmtDay(c.d)}</b> as ${c.by === 't' ? 'tutored' : 'held'}</span></span>
-          <span class="cr-actions"><button class="btn btn-accent btn-sm" data-action="confirm-class" data-id="${e.id}" data-d="${c.d}">${ic('check')}Confirm</button><button class="btn btn-quiet btn-sm" data-action="dispute-class" data-id="${e.id}" data-d="${c.d}">Didn’t happen</button></span>
+      ${toConfirm.length ? `<div class="confirm-box"${idea('The other side marked a class. Confirm it, or say it didn’t happen — nothing is counted silently.')}>${toConfirm.slice(-2).map((c) => `<div class="confirm-row">
+          <span class="cr-text">${ic('bell-dot')}<span><b>${esc(who(c.by))}</b> marked <b>${fmtDay(c.d)}</b></span></span>
+          <span class="cr-actions"><button class="btn btn-accent btn-sm" data-action="confirm-class" data-id="${e.id}" data-d="${c.d}">Confirm</button><button class="btn btn-quiet btn-sm" data-action="dispute-class" data-id="${e.id}" data-d="${c.d}">Didn’t happen</button></span>
         </div>`).join('')}</div>` : ''}
       <div class="eng-progress"${idea('Confirmed classes this month (solid) and ones still waiting for a confirmation (light), against the plan.')}>
-        <div class="eng-progress-label"><span>Classes in ${monthName()}</span><span><span class="mono">${confirmed} / ${plan}</span>${waiting ? `<span class="subtle"> · ${waiting} waiting</span>` : ''}</span></div>
+        <div class="eng-progress-label"><span>${monthName()}</span><span><span class="mono">${confirmed}/${plan}</span>${waiting ? `<span class="subtle"> · ${waiting} waiting</span>` : ''}</span></div>
         <div class="meter two"><i style="width:${Math.min(100, (confirmed / plan) * 100)}%"></i><i class="wait" style="width:${Math.min(100 - Math.min(100, (confirmed / plan) * 100), (waiting / plan) * 100)}%"></i></div>
       </div>
-      <button class="log-toggle" data-action="toggle-log" data-id="${e.id}" aria-expanded="${logOpen}"${idea('The shared class log. You and the other side see exactly the same entries, who marked each one, and whether it was confirmed.')}>${ic('eye')}<span>Class log · shared with ${esc(otherName)}</span>${ic('chevron-down', 'log-chev')}</button>
-      ${logOpen ? `<ul class="log-list">${e.classes.slice(-8).reverse().map((c) => `<li><span class="log-day">${fmtDay(c.d)}</span><span class="log-by">by ${esc(who(c.by))}</span>${status(c)}</li>`).join('') || '<li class="subtle">No classes logged yet.</li>'}
-          ${paidBy ? `<li class="log-pay"><span class="log-day">${monthName()} salary</span><span class="log-by">marked by ${esc(who(paidBy === true ? 'g' : paidBy))}</span><span class="log-st ok">${ic('wallet')}Paid</span></li>` : ''}</ul>` : ''}
-      <div class="eng-actions">
+      <div class="eng-foot">
         ${todayBtn}
-        <button class="btn btn-quiet btn-sm" data-action="toggle-paid" data-id="${e.id}">${ic('wallet')}${paidBy ? (paidBy === me ? 'Undo paid' : `Paid · by ${esc(who(paidBy === true ? 'g' : paidBy))}`) : tutorSide ? 'Mark received' : 'Mark paid'}</button>
-        ${tutorSide ? '' : `<button class="btn btn-quiet btn-sm" data-action="rate" data-id="${e.id}">${ic('star')}${e.rating ? `Rated ${e.rating}/5` : 'Rate tutor'}</button>`}
-        <span class="subtle eng-since">Since ${new Date(e.startedAt).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</span>
+        <button class="log-link" data-action="toggle-log" data-id="${e.id}" aria-expanded="${logOpen}"${idea('The shared class log. You and the other side see exactly the same entries, who marked each one, and whether it was confirmed.')}>Class log${ic('chevron-down', 'log-chev')}</button>
       </div>
+      ${logOpen ? `<div class="log-panel">
+        <ul class="log-list">${e.classes.slice(-6).reverse().map((c) => `<li><span class="log-day">${fmtDay(c.d)}</span><span class="log-by">by ${esc(who(c.by))}</span>${status(c)}</li>`).join('') || '<li class="subtle">No classes logged yet.</li>'}</ul>
+        <div class="log-meta">
+          <span>${ic('eye')}Shared with ${esc(otherName)}</span>
+          <span>Since ${new Date(e.startedAt).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</span>
+          ${paidBy ? `<span>${monthName()} paid · by ${esc(paidWho)}</span>` : ''}
+          ${tutorSide ? '' : `<button class="link-btn" data-action="rate" data-id="${e.id}">${e.rating ? `Rated ${e.rating}/5` : 'Rate tutor'}</button>`}
+        </div>
+      </div>` : ''}
     </article>`;
   }
 
@@ -1640,33 +1848,38 @@
     const expected = engs.reduce((sum, e) => sum + e.salary, 0);
     const lifetime = history.length + engs.length;
     const badges = [
-      ['badge-check', 'Verified', v, 'Passed student verification'],
-      ['graduation-cap', 'First tuition', lifetime > 0, 'Took your first tuition'],
-      ['repeat-2', 'Relay helper', relays.length > 0, 'Shared a tuition with a fellow BUETian'],
-      ['flame', '4-week streak', hm.streak >= 4, 'Taught every week for a month'],
-      ['star', 'Top rated', v && t.rating >= 4.8, 'Rating of 4.8 or more'],
-      ['trophy', '10 tuitions', lifetime >= 10, 'Ten tuitions taken'],
+      ['badge-check', 'Verified', v],
+      ['graduation-cap', 'First tuition', lifetime > 0],
+      ['repeat-2', 'Relay helper', relays.length > 0],
+      ['flame', '4-week streak', hm.streak >= 4],
+      ['star', 'Top rated', v && t.rating >= 4.8],
+      ['trophy', '10 tuitions', lifetime >= 10],
     ];
-    const tabs = pTabs([['tuitions', 'Tuitions'], ['activity', 'Activity'], ['alerts', 'Alerts'], ['about', 'About']]);
+    const tabs = pTabs([['tuitions', 'Tuitions'], ['activity', 'Activity'], ['history', 'History'], ['about', 'About']]);
     let body = '';
     if (profileTab === 'tuitions') {
-      body = pSec('Active', engs.length ? `${engs.length} ongoing` : '', engs.length ? `<div class="eng-list">${engs.map(engagementCard).join('')}</div>` : quietEmpty('book-open', 'No active tuitions yet.', '#/tuitions', 'Find one'))
-        + pSec('Past', history.length ? `${lifetime} taken in total` : '', history.length ? `<div class="card">${history.map((h) => `<div class="hist-row"><div><b>${esc(h.title)}</b><span>${esc(h.area)} · ${h.period}</span></div><span class="hist-rate">${ic('star')}${h.rating}</span></div>`).join('')}</div>` : quietEmpty('history', 'Finished tuitions will be listed here.'))
-        + pSec('You shared', relays.length ? `${relays.length} shared · ${filled} filled` : '', relays.length ? `<div class="card">${relays.map((r) => `<div class="side-row"><button class="side-main" data-action="open-post" data-id="${r.id}"><b>${esc(r.title)}</b><span>${esc(r.area)} · ${statusLabel[r.status]}</span></button></div>`).join('')}</div><a class="link-arrow" style="margin-top:10px" href="#/post?relay=1">Relay another ${ic('arrow-right')}</a>` : quietEmpty('repeat-2', 'Offers you relay will show here.', '#/post?relay=1', 'Relay a tuition'), 'Tuitions you relayed to fellow BUETians instead of a paid media.');
+      body = engs.length ? `<div class="eng-list">${engs.map(engagementCard).join('')}</div>` : quietEmpty('book-open', 'No active tuitions yet.', '#/tuitions', 'Find one');
     } else if (profileTab === 'activity') {
-      body = pSec('Teaching activity', `${hm.total} classes · 12 weeks`, `<div class="card card-pad">${hm.html}<div class="streak">${ic('flame')}<span><b>${hm.streak}-week</b> streak${hm.streak ? ' — keep it going.' : '. Log a class to start one.'}</span></div></div>`, 'Every logged class fills a square. Weeks in a row with at least one class build your streak.')
+      body = pSec('Classes', `${hm.total} in 12 weeks · ${hm.streak}-week streak`, `<div class="card card-pad">${hm.html}</div>`, 'Every logged class fills a square. Weeks in a row with at least one class build your streak.')
         + pSec('Earnings', `${tk(received)} of ${tk(expected)} this month`, `<div class="card card-pad">${monthlyBars(engs, 'Received')}</div>`, 'Salary you marked as received each month. The current month counts only what is already paid.');
-    } else if (profileTab === 'alerts') {
-      body = pSec('Search alerts', '', state.alerts.length ? `<div class="card">${state.alerts.map((al) => { const n = filtered(fromSnap(al.f)).filter((x) => x.status !== 'booked').length; return `<div class="side-row"><button class="side-main" data-action="open-alert" data-id="${al.id}"><b>${esc(al.label)}</b><span>${n} open match${n === 1 ? '' : 'es'}</span></button><button class="icon-btn sm" data-action="del-alert" data-id="${al.id}" aria-label="Delete alert">${ic('x')}</button></div>`; }).join('')}</div><p class="subtle" style="font-size:13px;margin-top:10px">Add one with <b>Alert me</b> on the Tuitions page.</p>` : quietEmpty('bell-plus', 'Save a search on the board to get alerts.', '#/tuitions', 'Go to board'), 'Saved searches. When a new post matches, you get a notification.');
+    } else if (profileTab === 'history') {
+      body = pSec('Past tuitions', history.length ? `${lifetime} taken in total` : '', history.length ? `<div class="card">${history.map((h) => `<div class="hist-row"><div><b>${esc(h.title)}</b><span>${esc(h.area)} · ${h.period}</span></div><span class="hist-rate">${ic('star')}${h.rating}</span></div>`).join('')}</div>` : quietEmpty('history', 'Finished tuitions will be listed here.'))
+        + pSec('Shared with BUETians', relays.length ? `${filled} of ${relays.length} filled` : '', relays.length ? `<div class="card">${relays.map((r) => `<div class="side-row"><button class="side-main" data-action="open-post" data-id="${r.id}"><b>${esc(r.title)}</b><span>${esc(r.area)} · ${statusLabel[r.status]}</span></button></div>`).join('')}</div>` : quietEmpty('repeat-2', 'Offers you relay will show here.', '#/post', 'Relay a tuition'), 'Tuitions you relayed to fellow BUETians instead of a paid media.');
     } else {
-      body = pSec('Public listing', pr.listed ? 'Visible to guardians' : 'Hidden', `<div class="card card-pad listing-card">
-          <div class="listing-top"><div><b>${esc(pr.headline)}</b><span class="mono">${tk(pr.rateMin)}–${kfmt(pr.rateMax)}/mo</span></div>
-          <label class="switch" aria-label="Show me in Find tutors"><input type="checkbox" data-action-change="listed" ${pr.listed ? 'checked' : ''}/></label></div>
-          <div class="eng-actions" style="margin-top:14px"><a class="btn btn-ghost btn-sm" href="#/tutor/t0">${ic('eye')}View my listing</a><button class="btn btn-quiet btn-sm" data-action="edit-profile">${ic('pencil')}Edit</button></div>
-        </div>`, 'How guardians see you in Find tutors. Turn it off to hide your listing.')
-        + pSec('Subjects & areas', '', `<div class="tag-list">${pr.subjects.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div><div class="tag-list" style="margin-top:8px">${pr.areas.map((x) => `<span class="chip chip-quiet">${ic('map-pin')}${esc(x)}</span>`).join('')}</div>`)
-        + pSec('Badges', `${badges.filter((b) => b[2]).length}/${badges.length}`, `<div class="badges">${badges.map(([i, l, on, d]) => `<div class="badge ${on ? 'on' : ''}" title="${d}">${ic(i)}<span>${l}</span></div>`).join('')}</div>`, 'Small milestones. Locked ones are greyed out until you earn them.')
-        + pSec('Reviews', v ? `${t.rating.toFixed(1)} average` : '', v ? D.reviews.map((r) => `<figure class="review"><div class="stars">${ic('star')}${ic('star')}${ic('star')}${ic('star')}${ic('star')}</div><blockquote>${esc(r.text)}</blockquote><figcaption>${esc(r.by)} · ${ago(r.ts)}</figcaption></figure>`).join('') : quietEmpty('message-square-quote', 'Reviews appear after your first tuition.'));
+      body = `<div class="card about-card">
+          <p class="about-bio">${esc(pr.bio)}</p>
+          <div class="tag-list">${pr.subjects.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}${pr.areas.map((x) => `<span class="chip chip-quiet">${ic('map-pin')}${esc(x)}</span>`).join('')}</div>
+          <div class="about-rows">
+            <label class="about-row"${idea('Let guardians know if you are taking new tuitions.')}><span><b>Open to tuitions</b><small>${pr.available ? 'Guardians see you as available' : 'Shown as fully booked'}</small></span><span class="switch"><input type="checkbox" data-action-change="availability" ${pr.available ? 'checked' : ''}/></span></label>
+            <label class="about-row"${idea('How guardians find you in Explore and Search. Turn it off to hide your listing.')}><span><b>Show me to guardians</b><small>${esc(pr.headline)} · ${tk(pr.rateMin)}–${kfmt(pr.rateMax)}/mo</small></span><span class="switch"><input type="checkbox" data-action-change="listed" ${pr.listed ? 'checked' : ''}/></span></label>
+          </div>
+          <div class="ad-insights"${idea('How your ad is doing. Views, guardians who tapped Interested, and public questions.')}>
+            <span><b class="mono">${pr.ad.views}</b>views</span><span><b class="mono">${interestCount(tutorListing(ME_TUTOR))}</b>interested</span><span><b class="mono">${state.qa.filter((q) => q.tutorId === ME_TUTOR).length}</b>questions</span>
+          </div>
+          <div class="eng-actions"><a class="btn btn-primary btn-sm" href="#/ad">${ic('megaphone')}Edit my ad</a><a class="btn btn-ghost btn-sm" href="#/tutor/t0">${ic('eye')}View</a></div>
+        </div>`
+        + pSec('Reputation', v ? `${t.rating.toFixed(1)} · ${D.reviews.length} reviews` : '', `<div class="badge-row"${idea('Milestones. Locked ones are faded until you earn them.')}>${badges.map(([i, l, on]) => `<span class="badge-dot ${on ? 'on' : ''}" title="${l}${on ? '' : ' (locked)'}">${ic(i)}</span>`).join('')}</div>
+          ${v ? D.reviews.slice(0, 2).map((r) => `<figure class="review"><blockquote>${esc(r.text)}</blockquote><figcaption>${ic('star')}${r.rating} · ${esc(r.by)}</figcaption></figure>`).join('') : ''}`);
     }
 
     app.innerHTML = `
@@ -1676,13 +1889,11 @@
         <span class="avatar xl">${v ? initials(t.name) : 'NB'}</span>
         <div class="p-id">
           <h1>${esc(v ? t.name : 'New BUETian')}</h1>
-          <div class="p-sub">${v ? `<span class="verified">${ic('badge-check')}Verified</span><span>${t.dept} ’${t.batch}</span>` : `<span>Not verified yet</span>`}</div>
+          <div class="p-sub">${v ? `<span class="verified">${ic('badge-check')}Verified</span><span>${t.dept} ’${t.batch}</span>` : `<span>Not verified yet</span>`}<span class="avail-dot ${pr.available ? 'on' : ''}">${pr.available ? 'Open to tuitions' : 'Not taking tuitions'}</span></div>
         </div>
-        <button class="icon-btn" data-action="edit-profile" aria-label="Edit profile" title="Edit profile"${idea('Edit your bio, strong subjects and preferred areas — what guardians see when you apply.')}>${ic('pencil')}</button>
+        <button class="icon-btn" data-action="edit-profile" aria-label="Edit profile" title="Edit profile"${idea('Edit your headline, bio, rate, subjects and areas — what guardians see.')}>${ic('pencil')}</button>
       </section>
-      <p class="p-bio">${esc(pr.bio)}</p>
-      <label class="avail ${pr.available ? 'on' : ''}"${idea('Let guardians know if you are taking new tuitions.')}><span class="switch"><input type="checkbox" data-action-change="availability" ${pr.available ? 'checked' : ''}/></span>${pr.available ? 'Open to tuitions' : 'Not taking tuitions'}</label>
-      ${note('Your profile is a home base you come back to: log each class in one tap, mark salary received, keep your streak going, and watch the fees you saved add up. Everything here is demo data.')}
+      ${note('Your home base: log each class in one tap, mark salary received, keep your streak going. History holds past and shared tuitions; About holds your bio, listing and reviews.')}
       ${v ? '' : `<div class="verify-card" style="margin-top:20px"><h4>${ic('shield-alert')}Verify to unlock your profile</h4><p>Once verified, your tuitions, earnings and activity show up here.</p><button class="btn btn-primary btn-sm" data-action="verify">${ic('id-card')}Start verification</button></div>`}
       ${stats3([
         [engs.length, 'Active'],
@@ -1705,15 +1916,18 @@
     const tabs = pTabs([['tutors', 'Tutors'], ['activity', 'Activity'], ['posts', 'Posts'], ['about', 'About']]);
     let body = '';
     if (profileTab === 'tutors') {
-      body = pSec('Your tutors', engs.length ? `${engs.length} active` : '', engs.length ? `<div class="eng-list">${engs.map(engagementCard).join('')}</div>` : quietEmpty('users', 'Confirm a tutor from your dashboard to see them here.', '#/dashboard', 'Open dashboard'));
+      body = engs.length ? `<div class="eng-list">${engs.map(engagementCard).join('')}</div>` : quietEmpty('users', 'Hire a tutor and they will show up here.', '#/tutors', 'Find tutors');
     } else if (profileTab === 'activity') {
-      body = pSec('Classes held', `${hm.total} classes · 12 weeks`, `<div class="card card-pad">${hm.html}<div class="streak">${ic('calendar-check')}<span><b>${hm.streak}-week</b> run of regular classes.</span></div></div>`, 'Each class marked as held fills a square — an easy way to keep an eye on regularity.')
+      body = pSec('Classes held', `${hm.total} in 12 weeks`, `<div class="card card-pad">${hm.html}</div>`, 'Each class marked as held fills a square — an easy way to keep an eye on regularity.')
         + pSec('Payments', 'To tutors', `<div class="card card-pad">${monthlyBars(engs, 'Paid to tutors')}</div>`);
     } else if (profileTab === 'posts') {
-      body = pSec('Posting history', `${mine.length} posts · ${apps.length} applicants`, mine.length ? `<div class="card">${mine.map((p) => `<div class="side-row"><button class="side-main" data-action="open-post" data-id="${p.id}"><b>${esc(p.title)}</b><span><span class="status ${p.status}">${statusLabel[p.status]}</span> · ${applicantCount(p)} applied · ${ago(p.postedAt)}</span></button></div>`).join('')}</div><a class="link-arrow" style="margin-top:10px" href="#/post">New post ${ic('arrow-right')}</a>` : quietEmpty('file-plus', 'No posts yet.', '#/post', 'Post a tuition'), 'Every tuition you have posted, newest first. Tap one to open it.');
+      body = mine.length ? `<div class="card">${mine.map((p) => `<div class="side-row"><button class="side-main" data-action="open-post" data-id="${p.id}"><b>${esc(p.title)}</b><span><span class="status ${p.status}">${statusLabel[p.status]}</span> · ${applicantCount(p)} applied · ${ago(p.postedAt)}</span></button></div>`).join('')}</div>` : quietEmpty('file-plus', 'No posts yet.', '#/post', 'Post a tuition');
     } else {
-      body = pSec('About', '', `<p class="muted">${esc(pr.about)}</p><div class="tag-list" style="margin-top:12px"><span class="chip chip-quiet">${ic('map-pin')}${esc(pr.area)}</span><span class="chip chip-quiet">${ic('message-square')}${esc(pr.contact)}</span><span class="chip chip-quiet">${ic('eye-off')}Phone hidden until you confirm</span></div>`)
-        + pSec('Good to know', '', `<div class="card card-pad tips"><p>${ic('shield-check')}Never pay anyone to “unlock” a tutor. The platform is free.</p><p>${ic('calendar-check')}Marking classes held helps you settle salary without arguments.</p><p>${ic('star')}Ratings help other guardians and reward good tutors.</p></div>`);
+      body = `<div class="card about-card">
+          <p class="about-bio">${esc(pr.about)}</p>
+          <div class="tag-list"><span class="chip chip-quiet">${ic('map-pin')}${esc(pr.area)}</span><span class="chip chip-quiet">${ic('message-square')}${esc(pr.contact)}</span></div>
+          <p class="about-fine">${ic('shield-check')}Your phone number stays hidden until you confirm a tutor. Never pay anyone to “unlock” a tutor.</p>
+        </div>`;
     }
     app.innerHTML = `
     <div class="container me-page">
@@ -1735,6 +1949,16 @@
       ${tabs}
       <div class="p-body">${body}</div>
     </div>`;
+  }
+
+  // ---------- search alerts (managed from the Search page) ----------
+  function openAlerts() {
+    openModal(`<div class="modal-pad">
+      <h2>Your alerts</h2>
+      <p class="modal-lead">Saved searches. When a new tuition matches one, you get a notification.</p>
+      <div class="card" style="margin-top:18px">${state.alerts.length ? state.alerts.map((al) => { const n = filtered(fromSnap(al.f)).filter((x) => x.status !== 'booked').length; return `<div class="side-row"><button class="side-main" data-action="open-alert" data-id="${al.id}"><b>${esc(al.label)}</b><span>${n} open match${n === 1 ? '' : 'es'}</span></button><button class="icon-btn sm" data-action="del-alert" data-id="${al.id}" aria-label="Delete alert">${ic('x')}</button></div>`; }).join('')
+        : `<div class="p-empty" style="border:0">${ic('bell-plus')}<span>No alerts yet. Set filters, then tap <b>Alert me</b>.</span></div>`}</div>
+    </div>`, 'sm');
   }
 
   function openEditProfile() {
@@ -1807,6 +2031,8 @@
     document.body.classList.toggle('explore-mode', route === 'explore');
     switch (route) {
       case 'explore': renderExplore(); break;
+      case 'about': renderAbout(); break;
+      case 'ad': renderAdBuilder(); break;
       case 'tuitions': if (state.role === 'guardian') { history.replaceState(null, '', '#/tutors'); renderTutors(); } else renderTuitions(); break;
       case 'tuition': renderTuitions(arg); break;
       case 'post': renderPostForm(); break;
@@ -1860,10 +2086,11 @@
         const label = filterLabel(filters);
         if (state.alerts.some((a) => a.label === label)) { toast('You already have this alert.', 'bell'); break; }
         state.alerts.unshift({ id: uid('al'), label, f: snapFilters(), ts: Date.now() }); save();
-        toast(`Alert saved: ${label}. Manage it on your Profile.`, 'bell-plus'); break;
+        toast(`Alert saved: ${label}.`, 'bell-plus'); render(); break;
       }
-      case 'open-alert': { const al = state.alerts.find((a) => a.id === id); if (al) { resetFilters(); Object.assign(filters, fromSnap(al.f)); filters.levels = new Set(al.f.levels); location.hash = '#/tuitions'; } break; }
-      case 'del-alert': state.alerts = state.alerts.filter((a) => a.id !== id); save(); render(); toast('Alert removed.', 'bell-off'); break;
+      case 'manage-alerts': openAlerts(); break;
+      case 'open-alert': { const al = state.alerts.find((a) => a.id === id); if (al) { resetFilters(); Object.assign(filters, fromSnap(al.f)); closeModal(); if (location.hash.startsWith('#/tuitions')) render(); else location.hash = '#/tuitions'; } break; }
+      case 'del-alert': state.alerts = state.alerts.filter((a) => a.id !== id); save(); if (!$('#modal-root').hidden) { openAlerts(); } render(); toast('Alert removed.', 'bell-off'); break;
       case 'edit-profile': openEditProfile(); break;
       case 'rate': openRate(id); break;
       case 'log-class': {
@@ -1978,6 +2205,18 @@
       case 'toggle-post': expanded.has(id) ? expanded.delete(id) : expanded.add(id); render(); break;
       case 'profile-tab': profileTab = el.dataset.tab; render(); break;
       case 'open-tutor': location.hash = '#/tutor/' + id; break;
+      case 'tutor-tab': tutorTab = el.dataset.tab; render(); break;
+      case 'answer-q': answeringQ = id; render(); break;
+      case 'interested': {
+        if (state.role === 'tutor' && id === ME_TUTOR) break;
+        const i = state.interested.indexOf(id);
+        if (i >= 0) state.interested.splice(i, 1); else { state.interested.push(id); if (id === ME_TUTOR) notify('tutor', 'hand-heart', 'A guardian is interested in your ad.'); }
+        save();
+        if (el.classList.contains('ri')) { el.classList.toggle('on', i < 0); el.querySelector('span').textContent = interestCount(tutorListing(id)); }
+        else render();
+        if (i < 0) toast('Marked interested. Request when you’re ready.', 'hand-heart');
+        break;
+      }
       case 'feed': if (state.role !== 'guardian') { feed = el.dataset.feed; render(); } break;
       case 'reel-prev': reelStep(-1); break;
       case 'reel-next': reelStep(1); break;
@@ -1992,7 +2231,7 @@
         i >= 0 ? state.savedTutors.splice(i, 1) : state.savedTutors.push(id); save();
         toast(i >= 0 ? 'Removed from saved tutors.' : 'Tutor saved.', i >= 0 ? 'bookmark' : 'bookmark-check');
         if ($('#tlist')) updateTutors();
-        else if (el.classList.contains('rail-btn') || el.classList.contains('save-btn')) { el.classList.toggle('saved', i < 0); el.innerHTML = ic(i < 0 ? 'bookmark-check' : 'bookmark') + (el.classList.contains('rail-btn') ? `<span>${i < 0 ? 'Saved' : 'Save'}</span>` : ''); icons(); }
+        else if (el.classList.contains('rail-btn') || el.classList.contains('save-btn') || el.classList.contains('ri')) { el.classList.toggle('saved', i < 0); el.innerHTML = ic(i < 0 ? 'bookmark-check' : 'bookmark') + (el.classList.contains('rail-btn') ? `<span>${i < 0 ? 'Saved' : 'Save'}</span>` : ''); icons(); }
         else render();
         break;
       }
@@ -2000,7 +2239,7 @@
       case 'drop-tf': {
         const { k, v } = el.dataset;
         if (k === 'subject') tf.subjects.delete(v); else if (k === 'level') tf.levels.delete(v);
-        else if (k === 'area') tf.area = ''; else if (k === 'gender') tf.gender = 'Any';
+        else if (k === 'area') tf.area = ''; else if (k === 'gender') tf.gender = 'Any'; else if (k === 'mode') tf.mode = 'Any';
         else if (k === 'maxRate') tf.maxRate = 0; else tf[k] = false;
         renderTutors(); break;
       }

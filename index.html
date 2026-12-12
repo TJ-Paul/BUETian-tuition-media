@@ -9,8 +9,8 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=22" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Caveat:wght@600;700&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=28" />
 </head>
 <body>
 
@@ -27,12 +27,13 @@
       </a>
 
       <nav class="main-nav" aria-label="Primary">
-        <a href="#/explore" data-nav="explore" data-idea="Explore: one tuition or tutor per screen. Swipe or use the arrow keys to see the next.">Explore</a>
-        <a href="#/tuitions" data-nav="tuitions" data-idea="Search: full lists of tuitions and tutors with every filter — class, medium, area, salary, tutor preference and more.">Search</a>
-        <a href="#/post" data-nav="post" data-idea="Guardians post a tuition directly. BUETians can also relay offers they can't take.">Post a tuition</a>
-        <a href="#/dashboard" data-nav="dashboard" data-idea="Your workspace. Tutors track applications; guardians review applicants. Changes with your role.">Dashboard</a>
-        <a href="#/messages" data-nav="messages" data-idea="Direct chat between guardian and tutor. Opens only after a tutor is shortlisted, to keep inboxes spam-free.">Messages <span class="nav-badge" id="msg-badge" hidden></span></a>
-        <a href="#/profile" data-nav="profile" data-idea="Your personal home base: active tuitions, class log, payments, earnings, streaks, badges and alerts.">Profile</a>
+        <a href="#/" data-nav="" title="Home"><i data-lucide="house"></i><span class="nl">Home</span></a>
+        <a href="#/explore" data-nav="explore" title="Explore" data-idea="Explore: one tuition or tutor per screen. Swipe or use the arrow keys to see the next."><i data-lucide="layers"></i><span class="nl">Explore</span></a>
+        <a href="#/tuitions" data-nav="tuitions" title="Search" data-idea="Search: full lists of tuitions and tutors with every filter — class, medium, area, salary, tutor preference and more."><i data-lucide="search"></i><span class="nl">Search</span></a>
+        <a href="#/post" data-nav="post" title="Post a tuition" data-idea="Guardians post a tuition directly. BUETians can also relay offers they can't take."><i data-lucide="square-plus"></i><span class="nl">Post a tuition</span></a>
+        <a href="#/dashboard" data-nav="dashboard" title="Dashboard" data-idea="Your workspace. Tutors track applications; guardians review applicants. Changes with your role."><i data-lucide="layout-dashboard"></i><span class="nl">Dashboard</span></a>
+        <a href="#/messages" data-nav="messages" title="Messages" data-idea="Direct chat between guardian and tutor. Opens only after a tutor is shortlisted, to keep inboxes spam-free."><i data-lucide="message-square"></i><span class="nl">Messages</span><span class="nav-badge" id="msg-badge" hidden></span></a>
+        <a href="#/profile" data-nav="profile" title="Profile" data-idea="Your personal home base: active tuitions, class log, payments, earnings, streaks, badges and alerts."><i data-lucide="circle-user-round"></i><span class="nl">Profile</span></a>
       </nav>
 
       <div class="header-actions">
@@ -42,7 +43,7 @@
         <a href="#/post" class="icon-btn post-btn" aria-label="Post a tuition" title="Post a tuition" data-idea="Post a tuition (or relay one you can't take)."><i data-lucide="plus"></i></a>
         <div class="notif-wrap">
           <button class="icon-btn" data-action="toggle-notifs" aria-label="Notifications" data-idea="Notifications: shortlists, new applicants, messages and matching new posts.">
-            <i data-lucide="bell"></i><span class="notif-dot" id="notif-dot" hidden></span>
+            <i data-lucide="bell"></i><span class="notif-dot" id="notif-dot" hidden></span><span class="nl">Notifications</span>
           </button>
           <div class="popover" id="notif-pop" hidden></div>
         </div>
@@ -78,7 +79,7 @@
       <div class="footer-links">
         <a href="#/tuitions">Tuitions</a>
         <a href="#/post">Post a tuition</a>
-        <a href="#/" data-scroll="faq">FAQ</a>
+        <a href="#/about">How it works &amp; FAQ</a>
         <button class="link-btn" data-action="reset-demo">Reset demo data</button>
       </div>
     </div>
@@ -89,7 +90,7 @@
   <div class="idea-tip" id="idea-tip" role="tooltip" hidden></div>
 
   <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js"></script>
-  <script src="js/data.js?v=22"></script>
-  <script src="js/app.js?v=22"></script>
+  <script src="js/data.js?v=28"></script>
+  <script src="js/app.js?v=28"></script>
 </body>
 </html>
