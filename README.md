@@ -4,6 +4,10 @@ A tuition board run by BUET students, for BUET students. Guardians post directly
 
 This is a **front-end-only demo**. Every post, name, ID and message is made up. Data lives in your browser's `localStorage`. Nothing goes to a server.
 
+**Live demo:** [tj-paul.github.io/BUETian-tuition-media](https://tj-paul.github.io/BUETian-tuition-media/)
+
+New here? Open the live demo and tap **See everything this app can do** for the full feature guide, or go straight to the [guide page](https://tj-paul.github.io/BUETian-tuition-media/#/guide).
+
 ## Run locally
 
 It has no build step. Serve the folder with any static server:
