@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>BUETian Tuition — Tuition offers for BUET students, zero media fee</title>
   <meta name="description" content="A student-run tuition board where guardians post directly and verified BUET students apply — with no media fee. Front-end demo prototype." />
-  <meta name="theme-color" content="#111418" />
+  <meta name="theme-color" content="#FFFFFF" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Caveat:wght@600;700&family=DM+Serif+Display&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=36" />
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,300..800&family=Caveat:wght@600;700&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=50" />
 </head>
 <body>
 
@@ -40,7 +40,6 @@
         <button class="idea-toggle" id="idea-toggle" data-action="toggle-idea" aria-pressed="false" title="Explain features">
           <i data-lucide="lightbulb"></i><span>Idea</span>
         </button>
-        <a href="#/tuitions" class="icon-btn m-only hdr-search" aria-label="Search" title="Search" data-idea="Search tuitions or tutors with every filter."><i data-lucide="search"></i></a>
         <a href="#/post" class="icon-btn post-btn" aria-label="Post a tuition" title="Post a tuition" data-idea="Post a tuition (or relay one you can't take)."><i data-lucide="plus"></i></a>
         <a href="#/messages" class="icon-btn m-only hdr-inbox" aria-label="Inbox" title="Inbox" data-idea="Inbox: your conversations with guardians or tutors."><i data-lucide="message-square"></i><span class="tab-badge" id="msg-badge-2" hidden></span></a>
         <div class="notif-wrap">
@@ -57,8 +56,10 @@
   <main id="app" tabindex="-1"></main>
 
   <nav class="tabbar" aria-label="App">
+    <span class="tab-ind" aria-hidden="true"></span>
     <a href="#/" data-tab=""><i data-lucide="house"></i><span>Home</span></a>
-    <a href="#/explore" data-tab="explore" class="tab-post tab-explore" aria-label="Explore"><span class="tab-plus"><i data-lucide="layers"></i></span><span>Explore</span></a>
+    <a href="#/explore" data-tab="explore"><i data-lucide="layers"></i><span>Explore</span></a>
+    <a href="#/tuitions" data-tab="tuitions"><i data-lucide="search"></i><span>Search</span></a>
     <a href="#/profile" data-tab="profile"><i data-lucide="circle-user-round"></i><span>Me</span></a>
   </nav>
 
@@ -93,6 +94,6 @@
   <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js"></script>
   <script src="js/data.js?v=36"></script>
   <script src="js/guide.js?v=3"></script>
-  <script src="js/app.js?v=36"></script>
+  <script src="js/app.js?v=50"></script>
 </body>
 </html>

@@ -142,9 +142,10 @@
     const navRoute = ['tuition', 'tutors', 'tutor'].includes(route) ? 'tuitions' : route;
     $$('.main-nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === navRoute));
     const tabRoute = ['tuition', 'tutors', 'tutor'].includes(route) ? 'tuitions' : route === 'dashboard' ? 'profile' : route === 'post' ? '' : route;
-    $$('.tabbar a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tabRoute));
+    $$('.tabbar a').forEach((a, i) => { const on = a.dataset.tab === tabRoute; a.classList.toggle('active', on); if (on) a.closest('.tabbar').style.setProperty('--ti', i); });
+    $('.tabbar')?.classList.toggle('no-active', !$('.tabbar a.active'));
     const searchHref = state.role === 'guardian' ? '#/tutors' : '#/tuitions';
-    $$('.main-nav a[data-nav="tuitions"], .hdr-search').forEach((a) => a.setAttribute('href', searchHref));
+    $$('.main-nav a[data-nav="tuitions"], .hdr-search, .tabbar a[data-tab="tuitions"]').forEach((a) => a.setAttribute('href', searchHref));
     $$('.hdr-search').forEach((a) => a.classList.toggle('active', ['tuitions', 'tuition', 'tutors', 'tutor'].includes(route)));
     $$('.hdr-inbox').forEach((a) => a.classList.toggle('active', route === 'messages'));
     const u = me();
@@ -350,12 +351,10 @@
       <h1 id="welcome-title">Welcome to BUETian Tuition</h1>
       <p>A demo of a zero-fee tuition board for BUET students. Who do you want to be?</p>
       <div class="guide-cta-wrap">
-        <button class="glow-btn welcome-guide" data-action="open-guide">${ic('sparkles')}<span>New here? See everything this app can do</span>${ic('arrow-right')}</button>
-        <span class="tap-ripple" aria-hidden="true"></span>
-        <span class="tap-hand" aria-hidden="true">${ic('pointer')}</span>
+        <button class="glow-btn welcome-guide" data-action="open-guide">${ic('book-open')}<span>New here? See everything this app can do</span>${ic('arrow-right')}</button>
       </div>
       <div class="role-list">${ROLES.map((r) => roleOption(r, 'role-opt welcome-opt', false)).join('')}</div>
-      <small class="welcome-foot">${ic('repeat')}Switch anytime from the top-right · All data is fictional</small>
+      <small class="welcome-foot">${ic('repeat')}Switch roles anytime from the top right. All data is fictional.</small>
     </div>`;
     document.body.appendChild(el);
     document.body.style.overflow = 'hidden';
@@ -428,8 +427,8 @@
     const openCount = state.posts.filter((p) => p.status !== 'booked').length + 370;
     app.innerHTML = `
     <section class="hero-c">
-      <div class="container hero-c-inner">
-        <a class="glow-btn hero-guide" href="#/guide"${idea('The full guide: every feature explained, with a one-tap copy to paste into Claude for a detailed breakdown.')}>${ic('sparkles')}<span>See everything this app can do</span>${ic('arrow-right')}</a>
+      <div class="container hero-c-grid">
+      <div class="hero-c-inner">
         <h1>Tuition for BUETians.<br/><em>Zero media fee.</em></h1>
         <p class="hero-lead">Guardians post directly. Verified BUET students apply. You keep every taka.</p>
         <form class="hero-search" id="hero-search"${idea('Quick search: jumps straight to the tuition board with your search applied.')}>
@@ -439,7 +438,15 @@
         <div class="hero-chips"${idea('One-tap shortcuts that open the board with a filter already set.')}>
           ${(g ? QUICK_G : QUICK).map((q, i) => `<button class="chip-link" data-action="quick-filter" data-i="${i}">${q.label}</button>`).join('')}
         </div>
-        <a class="hero-about" href="#/about"${idea('Why this exists, the fee calculator, how it works, and the FAQ — kept on their own page so Home stays clear.')}>How it works ${ic('arrow-right')}</a>
+        <div class="hero-links">
+          <a class="glow-btn hero-guide" href="#/guide"${idea('The full guide: every feature explained, with a one-tap copy to paste into Claude for a detailed breakdown.')}>${ic('book-open')}<span>See everything this app can do</span>${ic('arrow-right')}</a>
+          <a class="hero-about" href="#/about"${idea('Why this exists, the fee calculator, how it works, and the FAQ — kept on their own page so Home stays clear.')}>How it works ${ic('arrow-right')}</a>
+        </div>
+      </div>
+      <div class="hero-board">
+        <div class="hero-board-head"><h2>${g ? 'Tutors open to new students' : 'On the board now'}</h2><a class="link-arrow" href="${g ? '#/tutors' : '#/tuitions'}">See all ${ic('arrow-right')}</a></div>
+        <div class="post-list">${g ? topTutors.slice(0, 3).map((t) => tutorCard(t)).join('') : latest.map((p) => postCard(p)).join('')}</div>
+      </div>
       </div>
     </section>`;
 
@@ -1750,7 +1757,6 @@
     app.innerHTML = `
     <div class="container guide-page">
       <div class="guide-hero">
-        <span class="eyebrow">${ic('sparkles')}The complete guide</span>
         <h1>Everything BUETian Tuition can do</h1>
         <p class="muted">Every feature, explained in one place — for tutors, guardians and the curious.</p>
       </div>
@@ -2413,6 +2419,33 @@
     const el = e.target.closest('[data-idea]'); if (el) showTip(el);
   });
   window.addEventListener('scroll', () => { tip.hidden = true; tipTarget = null; }, { passive: true });
+
+  // ---------- phone tab bar: compact on scroll down, tap feedback, re-tap scrolls to top ----------
+  const tabbar = $('.tabbar');
+  if (tabbar) {
+    setTimeout(() => tabbar.classList.add('ready'), 300);
+    let lastY = scrollY, tbRaf = 0;
+    window.addEventListener('scroll', () => {
+      cancelAnimationFrame(tbRaf);
+      tbRaf = requestAnimationFrame(() => {
+        const y = scrollY, dy = y - lastY;
+        if (Math.abs(dy) < 10) return;
+        tabbar.classList.toggle('compact', dy > 0 && y > 80);
+        lastY = y;
+      });
+    }, { passive: true });
+    window.addEventListener('hashchange', () => { tabbar.classList.remove('compact'); lastY = 0; });
+    tabbar.addEventListener('click', (e) => {
+      const a = e.target.closest('a'); if (!a) return;
+      const ico = a.querySelector('.lucide');
+      if (ico) { ico.classList.remove('tap'); void ico.getBoundingClientRect(); ico.classList.add('tap'); }
+      if (a.classList.contains('active')) {
+        e.preventDefault();
+        const reels = $('#reels');
+        if (reels) reels.scrollTo({ top: 0, behavior: 'smooth' }); else window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  }
 
   // ---------- boot ----------
   let picked = false;
