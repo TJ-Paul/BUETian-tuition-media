@@ -18,6 +18,14 @@ python3 -m http.server 5173
 
 Then open http://localhost:5173.
 
+## Before you commit
+
+```bash
+python3 tools/version-assets.py
+```
+
+This stamps the CSS and JS links in `index.html` with a hash of each file, so visitors always get the latest version after a change.
+
 ## Deploy to GitHub Pages
 
 1. Push this folder to a GitHub repository.
@@ -74,6 +82,7 @@ js/data.js          Fictional demo data
 js/app.js           Router, state, pages, Idea mode
 js/guide.js         The full feature guide text (edit this when features change)
 assets/             Logo (mark and wordmark) and favicon, all SVG
+tools/              version-assets.py: stamps CSS/JS links with content hashes
 ```
 
 ## Credits

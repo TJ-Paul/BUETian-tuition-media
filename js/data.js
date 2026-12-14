@@ -7,6 +7,15 @@ window.DEMO = (() => {
   const H = 3600 * 1000;
   const now = Date.now();
   const ago = (hours) => now - hours * H;
+  // Dates in the demo are relative to today, so it never looks out of date.
+  const thisYear = new Date(now).getFullYear();
+  const yy = (n) => '’' + String((thisYear + n) % 100).padStart(2, '0');           // exam batches, e.g. ’27
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const span = (endedMonthsAgo, months) => {                                        // e.g. "Feb – Nov 2025"
+    const end = new Date(now); end.setDate(1); end.setMonth(end.getMonth() - endedMonthsAgo);
+    const start = new Date(end); start.setMonth(start.getMonth() - (months - 1));
+    return `${MON[start.getMonth()]}${start.getFullYear() !== end.getFullYear() ? ' ' + start.getFullYear() : ''} – ${MON[end.getMonth()]} ${end.getFullYear()}`;
+  };
 
   const LEVELS = {
     primary: 'Primary (Class 1–5)',
@@ -84,7 +93,7 @@ window.DEMO = (() => {
       academics: { ssc: 'GPA 5.00', school: 'Riverside Model School', hsc: 'GPA 5.00', college: 'Northbrook College', scholarship: 'General scholarship (HSC)' },
       experience: ['Six tuitions completed, four of them HSC', 'Ran weekly problem-solving sessions for juniors in college'],
       approach: ['Concepts first, then a wide range of problems', 'Weekly short test with written feedback', 'Doubts welcome on chat between classes'],
-      payNote: 'Negotiable — depends on subjects, days and distance.', onlineMin: 2, prefer: 'Most interested in HSC ’26 and ’27 candidates.' },
+      payNote: 'Negotiable — depends on subjects, days and distance.', onlineMin: 2, prefer: `Most interested in HSC ${yy(0)} and ${yy(1)} candidates.` },
     t1: { tagline: 'Physics you can picture.', slots: 1, interested: 22, views: 180,
       plan: [{ level: 'ssc', subjects: ['Physics', 'Mathematics'], mode: 'Offline' }, { level: 'hsc', subjects: ['Physics'], mode: 'Both' }],
       ranks: [['BUET', '901'], ['DU (Science)', '730']],
@@ -133,7 +142,7 @@ window.DEMO = (() => {
       academics: { ssc: 'GPA 5.00', school: 'Greenfield High School', hsc: 'GPA 5.00', college: 'Northbrook College', scholarship: 'General scholarship (HSC)' },
       experience: ['Eight tuitions completed', 'Wrote mock questions for an admission batch'],
       approach: ['The why before the formula', 'Weekly mock exam with marking', 'Problem bank shared after each chapter'],
-      payNote: 'Negotiable — subject count, distance and number of students.', onlineMin: 3, prefer: 'HSC ’26 / ’27 and admission candidates.' },
+      payNote: 'Negotiable — subject count, distance and number of students.', onlineMin: 3, prefer: `HSC ${yy(0)} / ${yy(1)} and admission candidates.` },
     t8: { tagline: 'Code, numbers, and clear English.', slots: 2, interested: 18, views: 140,
       plan: [{ level: 'junior', subjects: ['ICT', 'Mathematics', 'English'], mode: 'Online' }, { level: 'olevel', subjects: ['ICT', 'Mathematics'], mode: 'Both' }],
       ranks: [['BUET', '402']],
@@ -166,7 +175,7 @@ window.DEMO = (() => {
 
   // Public questions on tutor ads (fictional)
   const qa = [
-    { id: 'q1', tutorId: 't0', by: 'gx', name: 'Guardian · Wari', text: 'Do you take students for HSC ’27? He is in 1st year now.', answer: 'Yes — 1st year is the best time to start. I have two slots open.', ts: ago(30) },
+    { id: 'q1', tutorId: 't0', by: 'gx', name: 'Guardian · Wari', text: `Do you take students for HSC ${yy(1)}? He is in 1st year now.`, answer: 'Yes — 1st year is the best time to start. I have two slots open.', ts: ago(30) },
     { id: 'q2', tutorId: 't0', by: 'gx', name: 'Guardian · Azimpur', text: 'Is online possible for ICT only?', answer: null, ts: ago(4) },
     { id: 'q3', tutorId: 't7', by: 'gx', name: 'Guardian · Rampura', text: 'Can you teach two cousins together?', answer: 'Yes, and the rate per student is lower for two.', ts: ago(50) },
     { id: 'q4', tutorId: 't11', by: 'gx', name: 'Guardian · Palashi', text: 'Any slot left for this admission season?', answer: 'Fully booked right now, but ask again next month.', ts: ago(20) },
@@ -346,10 +355,10 @@ window.DEMO = (() => {
 
   // Finished tuitions of the demo tutor
   const history = [
-    { title: 'Class 8 — Mathematics', area: 'Lalbagh', period: 'Feb – Nov 2025', months: 10, rating: 5 },
-    { title: 'SSC — Physics', area: 'Wari', period: 'Jun – Dec 2024', months: 7, rating: 5 },
-    { title: 'Class 5 — All subjects', area: 'Azimpur', period: 'Mar – Nov 2024', months: 9, rating: 4.8 },
-    { title: 'Admission prep — Math', area: 'Palashi', period: 'Apr – Jun 2024', months: 3, rating: 4.9 },
+    { title: 'Class 8 — Mathematics', area: 'Lalbagh', period: span(13, 10), months: 10, rating: 5 },
+    { title: 'SSC — Physics', area: 'Wari', period: span(24, 7), months: 7, rating: 5 },
+    { title: 'Class 5 — All subjects', area: 'Azimpur', period: span(25, 9), months: 9, rating: 4.8 },
+    { title: 'Admission prep — Math', area: 'Palashi', period: span(30, 3), months: 3, rating: 4.9 },
   ];
 
   const reviews = [

@@ -26,7 +26,7 @@ When you open the link, you're asked who you want to be, and you start on Home. 
 - Just looking: browse as a visitor without an account.
 
 ## 4. Getting around
-- Phones: a bottom bar with Home, Explore, Search and Me. The top bar holds the language button, Idea mode, + (post something), Inbox, notifications and your account.
+- Phones: a bottom bar with Home, Explore, Inbox and Me. The top bar holds the language button, Idea mode, + (post something), notifications and your account. Search starts from the Home search bar; the filter button beside it opens every filter at once.
 - Laptops: a left sidebar with Home, Explore, Search, Post a tuition, Dashboard, Messages and Profile. On smaller laptops it shrinks to icons only.
 - Language (বাং / EN button): switches the whole interface between English and Bangla. People's own words, like tuition titles, names and notes, stay as written. Key headings also carry a second line in the other language.
 - Dark mode (in your account menu): a chalkboard theme, deep green-black with chalk-white text. Your choice is remembered on this device.
@@ -35,11 +35,12 @@ When you open the link, you're asked who you want to be, and you start on Home. 
 
 ## 5. Home
 - A clean start on graph paper with a few study doodles: the headline, one search bar and a glowing button to this guide.
+- On your first visit, the page dims and lights up Explore with a one-line note (Explore or Skip). It appears once per device.
 - Guardians search tutors directly from the same bar.
 - Until you first open Explore, the Explore tab bounces gently with a note pointing to it. "How it works" (fee calculator, comparison with typical medias, steps and FAQ) is in the footer of the guide and How it works pages.
 
 ## 6. Explore — swipe like Reels
-- One card per screen, with the top of the next card peeking below. Swipe up for it (arrow keys on a laptop). A counter shows where you are.
+- One card per screen. Swipe up for the next one (arrow keys on a laptop). A counter shows where you are.
 - Two feeds: Tuitions and Tutors. Guardians only see the Tutors feed.
 - Tuition cards show class, medium, salary, area, schedule, tutor preference, subjects and a note — with Apply right on the card.
 - Tutor cards show the tutor's own advertisement poster, with Interested, Save, Share and Request.

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,300..800&family=DM+Serif+Display&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=71" />
+  <link rel="stylesheet" href="css/styles.css?v=104738cd" />
 </head>
 <body>
 
@@ -37,12 +37,11 @@
       </nav>
 
       <div class="header-actions">
-        <button class="lang-toggle" id="lang-toggle" data-action="toggle-lang" data-no-tr lang="bn" aria-label="বাংলায় দেখুন" title="বাংলায় দেখুন" data-idea="Switch the whole interface between English and Bangla. People's own words, like tuition titles and notes, stay as written."><i data-lucide="languages"></i><span class="lt-short">বাং</span><span class="lt-long">বাংলা</span></button>
+        <button class="lang-toggle" id="lang-toggle" data-action="toggle-lang" data-no-tr lang="bn" aria-label="বাংলায় দেখুন" title="বাংলায় দেখুন" data-idea="Switch the whole interface between English and Bangla. People's own words, like tuition titles and notes, stay as written."><span class="lt-glyph" aria-hidden="true">অ<b>A</b></span><span class="lt-short">বাং</span><span class="lt-long">বাংলা</span></button>
         <button class="idea-toggle" id="idea-toggle" data-action="toggle-idea" aria-pressed="false" title="Explain features">
           <i data-lucide="lightbulb"></i><span>Idea</span>
         </button>
         <a href="#/post" class="icon-btn post-btn" aria-label="Post a tuition" title="Post a tuition" data-idea="Post a tuition (or relay one you can't take)."><i data-lucide="plus"></i></a>
-        <a href="#/messages" class="icon-btn m-only hdr-inbox" aria-label="Inbox" title="Inbox" data-idea="Inbox: your conversations with guardians or tutors."><i data-lucide="message-square"></i><span class="tab-badge" id="msg-badge-2" hidden></span></a>
         <div class="notif-wrap">
           <button class="icon-btn" data-action="toggle-notifs" aria-label="Notifications" data-idea="Notifications: shortlists, new applicants, messages and matching new posts.">
             <i data-lucide="bell"></i><span class="notif-dot" id="notif-dot" hidden></span><span class="nl">Notifications</span>
@@ -60,7 +59,7 @@
     <span class="tab-ind" aria-hidden="true"></span>
     <a href="#/" data-tab=""><i data-lucide="house"></i><span>Home</span></a>
     <a href="#/explore" data-tab="explore"><i data-lucide="layers"></i><span>Explore</span></a>
-    <a href="#/tuitions" data-tab="tuitions"><i data-lucide="search"></i><span>Search</span></a>
+    <a href="#/messages" data-tab="messages" aria-label="Inbox"><i data-lucide="message-square"></i><span>Inbox</span><span class="tab-badge" id="msg-badge-2" hidden></span></a>
     <a href="#/profile" data-tab="profile"><i data-lucide="circle-user-round"></i><span>Me</span></a>
   </nav>
 
@@ -93,8 +92,8 @@
   <div class="idea-tip" id="idea-tip" role="tooltip" hidden></div>
 
   <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js"></script>
-  <script src="js/data.js?v=37"></script>
-  <script src="js/guide.js?v=8"></script>
-  <script src="js/app.js?v=72"></script>
+  <script src="js/data.js?v=bfaff3ad"></script>
+  <script src="js/guide.js?v=db6d4161"></script>
+  <script src="js/app.js?v=e6662424"></script>
 </body>
 </html>

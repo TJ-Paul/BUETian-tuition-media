@@ -160,7 +160,6 @@
     const searchHref = state.role === 'guardian' ? '#/tutors' : '#/tuitions';
     $$('.main-nav a[data-nav="tuitions"], .hdr-search, .tabbar a[data-tab="tuitions"]').forEach((a) => a.setAttribute('href', searchHref));
     $$('.hdr-search').forEach((a) => a.classList.toggle('active', ['tuitions', 'tuition', 'tutors', 'tutor'].includes(route)));
-    $$('.hdr-inbox').forEach((a) => a.classList.toggle('active', route === 'messages'));
     const u = me();
     const cr = roleOf(currentRole());
     const who = !u ? null : state.role === 'tutor' && !state.verified ? { init: 'NB', name: 'New BUETian', full: 'New BUETian' } : { init: initials(u.name), name: u.short, full: u.name };
@@ -232,7 +231,7 @@
 
   // A guardian's (or relayer's) note, shown the same way everywhere
   const guardianNote = (p, cls = '') => `<figure class="g-note ${cls}">
-      <figcaption>${ic('message-square-quote')}Note from the ${p.postedBy.kind === 'relay' ? 'BUETian who shared it' : 'guardian'}</figcaption>
+      <figcaption>${ic('message-square-quote')}Note</figcaption>
       <blockquote>${esc(p.notes)}</blockquote>
     </figure>`;
 
@@ -385,6 +384,7 @@
     const el = $('#welcome'); if (!el) return;
     el.classList.add('out'); document.body.style.overflow = '';
     setTimeout(() => el.remove(), 260);
+    maybeSpotlight();
   }
 
   // ---------- verification ----------
@@ -444,14 +444,11 @@
     const g = state.role === 'guardian';
     app.innerHTML = `
     <section class="hero-c">
-      <div class="hero-doodles" aria-hidden="true">
+      <div class="hero-doodles" aria-hidden="true" data-no-tr>
         <svg class="dd d-graph" viewBox="0 0 120 100"><path pathLength="1" d="M12 88 H112"/><path pathLength="1" d="M22 94 V8"/><path pathLength="1" d="M30 18 Q64 150 102 18"/><path pathLength="1" d="M106 84 l6 4 -6 4 M18 14 l4 -6 4 6"/></svg>
         <svg class="dd d-atom" viewBox="0 0 100 100"><ellipse pathLength="1" cx="50" cy="50" rx="42" ry="14"/><ellipse pathLength="1" cx="50" cy="50" rx="42" ry="14" transform="rotate(60 50 50)"/><ellipse pathLength="1" cx="50" cy="50" rx="42" ry="14" transform="rotate(-60 50 50)"/><circle class="fill" cx="50" cy="50" r="4"/></svg>
-        <svg class="dd d-tri" viewBox="0 0 100 90"><path pathLength="1" d="M10 80 L90 80 L32 12 Z"/><path pathLength="1" d="M74 80 A16 16 0 0 0 79 68"/><path pathLength="1" d="M32 80 V68 H44"/></svg>
-        <svg class="dd d-wave" viewBox="0 0 140 40"><path pathLength="1" d="M4 22 q8 -16 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0"/></svg>
-        <svg class="dd d-zig hi" viewBox="0 0 120 40"><path pathLength="1" d="M4 30 L22 10 L40 30 L58 10 L76 30 L94 10 L112 30"/></svg>
-        <svg class="dd d-plus" viewBox="0 0 60 60"><path pathLength="1" d="M14 4 V24 M4 14 H24"/><path pathLength="1" d="M44 36 V52 M36 44 H52"/><circle class="fill" cx="46" cy="12" r="3"/></svg>
-        <svg class="dd d-loop hi" viewBox="0 0 120 60"><path pathLength="1" d="M6 40 C30 4 52 4 46 30 C40 56 70 52 84 26 C92 12 104 14 114 22"/></svg>
+        <svg class="dd d-int" viewBox="0 0 176 72"><text class="tx" x="2" y="52" font-size="50">∫</text><text class="tx" x="30" y="16" font-size="14">π</text><text class="tx" x="24" y="66" font-size="14">0</text><text class="tx" x="44" y="44" font-size="23">sin x dx = 2</text><path class="hl" pathLength="1" d="M44 56 Q100 50 166 56"/></svg>
+        <svg class="dd d-benzene" viewBox="0 0 100 100"><polygon pathLength="1" points="50.0,12.0 82.9,31.0 82.9,69.0 50.0,88.0 17.1,69.0 17.1,31.0"/><circle pathLength="1" cx="50" cy="50" r="22"/></svg>
       </div>
       <div class="container hero-c-grid">
       <div class="hero-c-inner">
@@ -459,11 +456,20 @@
         ${altLine('Tuition for BUETians, with zero media fee', 'বুয়েটিয়ানদের জন্য টিউশন, মিডিয়া ফি শূন্য')}
         <form class="hero-search" id="hero-search"${idea('Quick search: jumps straight to the tuition board with your search applied.')}>
           ${ic('search')}<input id="hero-q" type="search" placeholder="${g ? 'Subject, area or tutor name' : 'Subject, class or area'}" aria-label="${g ? 'Search tutors' : 'Search tuitions'}" autocomplete="off"/>
+          <button type="button" class="hero-filter" data-action="home-filters" aria-label="Filters" title="Filters"${idea('Open every filter at once: class, medium, area, salary and more.')}>${ic('sliders-horizontal')}</button>
           <button class="btn btn-primary" type="submit">Search</button>
         </form>
         <div class="hero-links">
           <a class="glow-btn hero-guide" href="#/guide"${idea('The full guide: every feature explained, with a one-tap copy to paste into Claude for a detailed breakdown.')}>${ic('book-open')}<span>See everything this app can do</span>${ic('arrow-right')}</a>
         </div>
+        <div class="dn-links hero-contact">
+            <a href="mailto:tjpaul770@gmail.com?subject=BUETian%20Tuition" aria-label="Email Turjjo Paul" title="tjpaul770@gmail.com" data-no-tr>${ic('mail')}<span>Email</span></a>
+            <a href="https://www.facebook.com/turjjo.paul" target="_blank" rel="noopener" aria-label="Turjjo Paul on Facebook" title="Turjjo Paul on Facebook" data-no-tr>${ic('facebook')}<span>Facebook</span><span class="fb-hand" aria-hidden="true">${ic('pointer')}<i></i></span></a>
+        </div>
+        <p class="demo-note"${idea('This is a working demo. The maker is looking for feedback, ideas and collaborators.')}>
+          <span class="dn-tag">Demo</span>
+          <span class="dn-text">Have feedback or ideas, or want to build this together?</span>
+        </p>
       </div>
       </div>
     </section>`;
@@ -1779,6 +1785,7 @@
     <div class="container guide-page">
       <div class="guide-hero">
         <h1>Everything BUETian Tuition can do</h1>
+        ${LANG === 'bn' ? '<p class="guide-lang-note" data-no-tr>গাইডটি এখনো ইংরেজিতে। অ্যাপের বাকি সবকিছু বাংলায় দেখা যাবে।</p>' : ''}
         <p class="muted">Every feature, explained in one place — for tutors, guardians and the curious.</p>
       </div>
       <div class="copy-card"${idea('Copies this whole guide, ready to paste into Claude (or any AI assistant) for a detailed breakdown.')}>
@@ -2357,6 +2364,12 @@
         state = seed(); save(); resetFilters();
         closeModal(); render(); toast('Demo data restored.', 'rotate-ccw'); break;
       case 'how-tab': drawSteps(el.dataset.tab); break;
+      case 'home-filters': {
+        const q = $('#hero-q') ? $('#hero-q').value : '';
+        if (state.role === 'guardian') { resetTf(); tf.q = q; location.hash = '#/tutors'; } else { resetFilters(); filters.q = q; location.hash = '#/tuitions'; }
+        setTimeout(() => { const f = $('#filters'); if (f && !f.classList.contains('open')) { f.classList.add('open'); document.body.style.overflow = 'hidden'; } }, 80);
+        break;
+      }
       case 'toggle-filters': { const f = $('#filters'); f.classList.toggle('open'); document.body.style.overflow = f.classList.contains('open') ? 'hidden' : ''; break; }
       case 'clear-filters':
         resetFilters(); document.body.style.overflow = ''; renderTuitions(); break;
@@ -2565,7 +2578,8 @@
     'Male or female': 'ছেলে বা মেয়ে', 'Male': 'ছেলে', 'Female': 'মেয়ে', 'Male / Female': 'ছেলে / মেয়ে', 'Apply': 'আবেদন করুন', 'Apply now': 'এখনই আবেদন করুন', 'Save': 'সেভ', 'Saved': 'সেভ করা',
     'Share': 'শেয়ার', 'Details': 'বিস্তারিত', 'Relayed': 'শেয়ার করা', "You're all caught up": 'সব দেখা শেষ', 'That\'s every open tuition for now.': 'এই মুহূর্তের সব খোলা টিউশন দেখা হয়েছে।',
     "That's every tutor for now.": 'এই মুহূর্তের সব টিউটর দেখা হয়েছে।', 'Search with filters': 'ফিল্টার দিয়ে খুঁজুন', 'Back to top': 'শুরুতে ফিরুন',
-    'Note from the guardian': 'অভিভাবকের নোট', 'Note from the BUETian who shared it': 'শেয়ারকারী বুয়েটিয়ানের নোট', 'Tutors for you': 'আপনার জন্য টিউটর',
+    'Note': 'নোট', 'Copy and paste this into Claude for a detailed breakdown.': 'বিস্তারিত জানতে এটি কপি করে Claude-এ পেস্ট করুন।', 'One tap copies the whole guide below, with a short prompt in front.': 'এক ট্যাপে নিচের পুরো গাইড কপি হয়, সামনে ছোট একটি প্রম্পটসহ।', 'Everything BUETian Tuition can do': 'বুয়েটিয়ান টিউশন যা যা পারে', 'Every feature, explained in one place — for tutors, guardians and the curious.': 'সব ফিচার এক জায়গায় — টিউটর, অভিভাবক আর আগ্রহী সবার জন্য।', 'Copy guide': 'গাইড কপি করুন',
+    'Keep your whole first month.': 'প্রথম মাসের পুরো বেতন আপনার।', 'Typical medias take half of a tutor\'s first salary. Here, nothing — not now, not later.': 'সাধারণ মিডিয়া টিউটরের প্রথম বেতনের অর্ধেক নিয়ে নেয়। এখানে কিছুই না — এখনো না, পরেও না।', 'Typical media': 'সাধারণ মিডিয়া', 'Here': 'এখানে', 'Fee': 'ফি', '50–60% of month one': 'প্রথম মাসের ৫০–৬০%', 'Who applies': 'কারা আবেদন করে', 'Anyone': 'যে কেউ', 'Verified BUETians': 'যাচাইকৃত বুয়েটিয়ান', 'Your number': 'আপনার নম্বর', 'Shared early': 'শুরুতেই শেয়ার হয়', 'After both confirm': 'দুই পক্ষ নিশ্চিত করার পর', 'Offers you can’t take': 'যে টিউশন নিতে পারছেন না', 'Lost': 'হারিয়ে যায়', 'Relayed to a BUETian': 'অন্য বুয়েটিয়ানের কাছে যায়', 'First month, compared': 'প্রথম মাস, তুলনায়', 'BDT': 'টাকা', 'Tutoring two students a year, that\'s': 'বছরে দুজন শিক্ষার্থী পড়ালে, তা হলো', 'that stays with you.': 'যা আপনার কাছেই থাকে।', 'Guardians': 'অভিভাবক', 'Verify once': 'একবার যাচাই করুন', 'Confirm you are a BUET student with your BUET email or student ID.': 'বুয়েট ইমেইল বা স্টুডেন্ট আইডি দিয়ে নিশ্চিত করুন আপনি বুয়েটের শিক্ষার্থী।', 'Find a match': 'মানানসই টিউশন খুঁজুন', 'Filter by class, medium, area and salary. Save the ones you like.': 'ক্লাস, মাধ্যম, এলাকা ও বেতন দিয়ে ফিল্টার করুন। পছন্দেরগুলো সেভ করুন।', 'Apply free': 'ফ্রিতে আবেদন করুন', 'Send a short note. Your department, batch and rating go with it.': 'ছোট একটি নোট পাঠান। আপনার ডিপার্টমেন্ট, ব্যাচ ও রেটিং সঙ্গে যায়।', 'Get confirmed': 'নিশ্চিত হোন', 'Chat after shortlisting. Contacts unlock once the guardian confirms.': 'শর্টলিস্ট হলে চ্যাট খোলে। অভিভাবক নিশ্চিত করলে যোগাযোগের তথ্য দেখা যায়।', 'If it is free, how does it keep running?': 'ফ্রি হলে এটি চলে কীভাবে?', 'The idea is a lean, volunteer-run platform. Hosting costs are small and could be covered by optional donations or alumni sponsorship — never by a cut of tutors’ salaries.': 'এটি স্বেচ্ছাসেবকদের চালানো ছোট একটি প্ল্যাটফর্ম। হোস্টিং খরচ কম, ঐচ্ছিক অনুদান বা অ্যালামনাই স্পনসরশিপে চলতে পারে — কখনো টিউটরের বেতন কেটে নয়।', 'Who can apply to tuitions?': 'কারা টিউশনে আবেদন করতে পারে?', 'Only current BUET students who pass verification (BUET email or student ID review). Guardians can post without verification, but every post is moderated.': 'শুধু যাচাইকৃত বর্তমান বুয়েট শিক্ষার্থীরা (বুয়েট ইমেইল বা স্টুডেন্ট আইডি যাচাই)। অভিভাবকেরা যাচাই ছাড়াই পোস্ট করতে পারেন, তবে প্রতিটি পোস্ট পর্যালোচনা করা হয়।', 'What does "Temporarily booked" mean?': '"সাময়িকভাবে বুকড" মানে কী?', 'A tutor is in a trial period. Guardians can keep the post visible so backups can apply in case it does not work out.': 'একজন টিউটর ট্রায়ালে আছেন। কাজ না হলে বিকল্প কেউ যেন আবেদন করতে পারেন, তাই অভিভাবক পোস্টটি খোলা রাখতে পারেন।', 'What is a relayed post?': 'শেয়ার করা পোস্ট কী?', 'If you hear of a tuition you can’t take, share it here. It reaches fellow BUETians instead of a paid media — the same thing you see in batch group chats, but organised.': 'যে টিউশন নিতে পারছেন না, এখানে শেয়ার করুন। টাকা নেওয়া মিডিয়ার বদলে তা অন্য বুয়েটিয়ানদের কাছে যায় — ব্যাচ গ্রুপের মতোই, তবে গোছানো।', 'Is my phone number public?': 'আমার ফোন নম্বর কি সবাই দেখতে পায়?', 'No. Phone numbers and exact addresses are revealed only after the guardian confirms a tutor.': 'না। অভিভাবক টিউটর নিশ্চিত করার পরই শুধু ফোন নম্বর ও সঠিক ঠিকানা দেখা যায়।', 'Have a tuition you can\'t take?': 'এমন টিউশন আছে যা নিতে পারছেন না?', 'Relay it to a fellow BUETian in under a minute.': 'এক মিনিটেই অন্য বুয়েটিয়ানকে দিয়ে দিন।', 'An independent, student-run idea. Not affiliated with or endorsed by the university administration.': 'শিক্ষার্থীদের চালানো একটি স্বাধীন উদ্যোগ। বিশ্ববিদ্যালয় প্রশাসনের সঙ্গে যুক্ত বা অনুমোদিত নয়।', 'Like a tuition poster, without designing one. Guardians see it in Explore and Search.': 'ডিজাইন ছাড়াই টিউশন পোস্টারের মতো। অভিভাবকেরা এটি এক্সপ্লোর ও সার্চে দেখেন।', 'Every ad is printed in the same poster style, so guardians compare tutors, not designs.': 'সব বিজ্ঞাপন একই পোস্টার স্টাইলে, যাতে অভিভাবকেরা ডিজাইন নয়, টিউটর তুলনা করেন।', 'Short and memorable — it’s the biggest text on your poster': 'ছোট আর মনে রাখার মতো — পোস্টারের সবচেয়ে বড় লেখা', 'One row per level. Choose subjects and whether it’s online, offline or both.': 'প্রতি লেভেলে এক সারি। বিষয় বেছে নিন, আর অনলাইন, অফলাইন নাকি দুটোই।', 'Add a level': 'লেভেল যোগ করুন', 'Online batch minimum': 'অনলাইন ব্যাচে ন্যূনতম', 'Who you prefer': 'যাদের পড়াতে চান', 'Where & availability': 'কোথায় ও কখন ফাঁকা', 'Areas for offline classes, and how many students you can still take.': 'অফলাইন ক্লাসের এলাকা, আর আরও কতজন শিক্ষার্থী নিতে পারবেন।', 'Slots open': 'খালি স্লট', 'A range helps guardians decide quickly.': 'একটি সীমা দিলে অভিভাবকেরা দ্রুত সিদ্ধান্ত নিতে পারেন।', 'From': 'থেকে', 'To': 'পর্যন্ত', 'Results': 'ফলাফল', 'Optional. Admission merit positions and your SSC/HSC record.': 'ঐচ্ছিক। ভর্তি পরীক্ষার মেধাক্রম আর আপনার এসএসসি/এইচএসসি ফল।', 'Add a result': 'ফল যোগ করুন', 'School': 'স্কুল', 'College': 'কলেজ', 'Scholarship or award': 'বৃত্তি বা পুরস্কার', '(optional)': '(ঐচ্ছিক)', 'Experience & approach': 'অভিজ্ঞতা ও পদ্ধতি', 'One point per line.': 'প্রতি লাইনে একটি পয়েন্ট।', 'Experience': 'অভিজ্ঞতা', 'No minimum': 'ন্যূনতম নেই', 'Level': 'লেভেল', 'Remove level': 'লেভেল সরান', 'Fewer': 'কমান', 'Exam': 'পরীক্ষা', 'Position': 'মেধাক্রম', 'Remove result': 'ফল সরান', 'Logged, waiting for confirmation. Tap to undo': 'লগ হয়েছে, নিশ্চিতের অপেক্ষায়। বাতিল করতে ট্যাপ করুন', 'Mark today’s class held': 'আজকের ক্লাস হয়েছে বলে চিহ্নিত করুন', 'Confirm a class': 'একটি ক্লাস নিশ্চিত করুন', 'Online & offline': 'অনলাইন ও অফলাইন', 'Filters': 'ফিল্টার', 'Swipe through tuitions': 'টিউশন সোয়াইপ করে দেখুন', 'Swipe through tutors': 'টিউটর সোয়াইপ করে দেখুন', 'Skip': 'বাদ দিন', 'Open Explore': 'এক্সপ্লোর খুলুন', 'Demo': 'ডেমো', 'Have feedback or ideas, or want to build this together?': 'মতামত বা আইডিয়া আছে, নাকি একসাথে বানাতে চান?', 'Tutors for you': 'আপনার জন্য টিউটর',
     'Request': 'অনুরোধ', 'Previous': 'আগের', 'Next': 'পরের', 'Tuition feed': 'টিউশন ফিড', 'Tutor feed': 'টিউটর ফিড', 'Interested': 'আগ্রহী', 'Requested': 'অনুরোধ পাঠানো হয়েছে', 'Hired': 'নিয়োগ হয়েছে',
     'Filters': 'ফিল্টার', 'Sort by': 'সাজান', 'Sort': 'সাজান', 'Newest': 'নতুন আগে', 'Highest salary': 'বেশি বেতন আগে', 'Fewest applicants': 'কম আবেদন আগে', 'Class': 'ক্লাস', 'Medium': 'মাধ্যম',
     'All areas': 'সব এলাকা', 'Tutor preference': 'টিউটর পছন্দ', 'Any': 'যেকোনো', 'Minimum salary': 'ন্যূনতম বেতন', 'Open posts only': 'শুধু খোলা পোস্ট', 'Saved only': 'শুধু সেভ করা',
@@ -2612,6 +2626,7 @@
     [/^Received in (\w{3})$/, (m, mo) => `${BN_MONTH[mo] || mo}-এ পাওয়া`], [/^Paid in (\w{3})$/, (m, mo) => `${BN_MONTH[mo] || mo}-এ দেওয়া`],
     [/^Confirmed (.+)\.$/, '$1 নিশ্চিত করা হয়েছে।'], [/^Logged\. (.+) can see it now\.$/, 'লগ হয়েছে। $1 এখন দেখতে পাচ্ছেন।'],
     [/^Viewing as (.+)\.$/, (m, r) => `${BN[r] || r} হিসেবে দেখছেন।`], [/^(.+) confirmed (.+)\.$/, '$1 $2 নিশ্চিত করেছেন।'],
+    [/^(\d+) reviews?$/, '$1টি রিভিউ'], [/^(\d+) students?$/, '$1 জন শিক্ষার্থী'], [/^e\.g\. (.+)$/, 'যেমন: $1'],
     [/^(.*)\/mo$/, '$1/মাস'], [/^(.*)\/month$/, '$1/মাস'], [/^Posted as (.+)$/, 'আসল নাম: $1'],
   ];
   function trText(t) {
@@ -2632,6 +2647,14 @@
       ['placeholder', 'aria-label', 'title'].forEach((a) => { const v = el.getAttribute(a); const tr = v && trText(v.trim()); if (tr) el.setAttribute(a, tr); });
     });
   }
+  // In Bangla mode, run bnMissing() in the browser console to list interface text still in English.
+  // People's own words (names, titles, notes, chat) are skipped; anything else it lists belongs in BN.
+  window.bnMissing = () => {
+    const skip = SKIP_TR + ', .post-title, .reel-title, .eng-tile h4, .tc-name, .p-id h1, .menu-head b, .alt-line, .hero-doodles, .thread-item, .chat-head, .avatar';
+    const out = new Set(); const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) { const t = n.data.trim(); const pe = n.parentElement; if (t && /[A-Za-z]{3,}/.test(t) && pe && !pe.closest(skip) && pe.offsetParent) out.add(t); }
+    return [...out];
+  };
   if (LANG === 'bn') {
     document.documentElement.lang = 'bn';
     document.body.classList.add('lang-bn');
@@ -2646,10 +2669,82 @@
   } }
   if (pref('theme') === 'dark') setDark(true);
 
+  // ======================================================
+  // FIRST-VISIT SPOTLIGHT — dims Home and lights the Explore tab
+  // ======================================================
+  let spotTimer = 0;
+  function maybeSpotlight() {
+    clearTimeout(spotTimer);
+    if (pref('spot-seen')) return;
+    spotTimer = setTimeout(showSpotlight, 700);
+  }
+  function showSpotlight() {
+    const onHome = !location.hash.replace(/^#\/?/, '');
+    const pick = () => (isPhone() ? $('.tabbar a[data-tab="explore"]') : $('.main-nav a[data-nav="explore"]'));
+    let target = pick();
+    const g = state.role === 'guardian';
+    if (!onHome || !target || $('#spot') || $('#welcome') || !$('#modal-root').hidden) return;
+    try { localStorage.setItem('spot-seen', '1'); } catch { /* ignore */ }
+    const el = document.createElement('div');
+    el.id = 'spot'; el.className = 'spot';
+    document.body.classList.add('spot-open');
+    const behind = [app, $('.site-header'), $('.tabbar')].filter(Boolean);
+    behind.forEach((n) => n.setAttribute('aria-hidden', 'true'));
+    el.innerHTML = `<button class="spot-ring" data-spot="go" aria-label="Open Explore"></button>
+      <div class="spot-card" role="dialog" aria-modal="true" aria-labelledby="spot-title" tabindex="-1">
+        <b id="spot-title">${g ? 'Swipe through tutors' : 'Swipe through tuitions'}</b>
+        <div class="spot-btns"><button class="btn btn-quiet btn-sm" data-spot="skip">Skip</button><button class="btn btn-primary btn-sm" data-spot="go">Explore</button></div>
+      </div>`;
+    document.body.appendChild(el); icons();
+    const ring = $('.spot-ring', el), card = $('.spot-card', el);
+    const place = () => {
+      target = pick() || target; // phone tab bar or laptop sidebar, whichever is showing now
+      const r = target.getBoundingClientRect(); const pad = 10;
+      Object.assign(ring.style, { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${r.width + pad * 2}px`, height: `${r.height + pad * 2}px` });
+      const cw = card.offsetWidth, ch = card.offsetHeight;
+      if (r.right < innerWidth * 0.35) { // sidebar on a laptop: note to the right
+        const top = Math.max(12, Math.min(r.top + r.height / 2 - ch / 2, innerHeight - ch - 12));
+        Object.assign(card.style, { left: `${r.right + pad + 36}px`, top: `${top}px` });
+        return;
+      }
+      const below = r.bottom + pad + 28 + ch < innerHeight - 70;
+      const left = Math.max(12, Math.min(r.left + r.width / 2 - cw / 2, innerWidth - cw - 12));
+      Object.assign(card.style, { left: `${left}px`, top: `${below ? r.bottom + pad + 28 : r.top - pad - 20 - ch}px` });
+    };
+    place();
+    const onKey = (e) => {
+      if (e.key === 'Escape') { close(false); return; }
+      if (e.key !== 'Tab') return;
+      // keep keyboard focus inside the spotlight: the lit tab, Skip, Explore
+      const f = [...el.querySelectorAll('button')]; const i = f.indexOf(document.activeElement);
+      e.preventDefault();
+      f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    };
+    function close(go) {
+      el.classList.add('out'); document.body.classList.remove('spot-open');
+      behind.forEach((n) => n.removeAttribute('aria-hidden'));
+      removeEventListener('resize', place); removeEventListener('scroll', place); document.removeEventListener('keydown', onKey, true);
+      setTimeout(() => el.remove(), 220);
+      if (go) location.hash = go === 'guide' ? '#/guide' : '#/explore';
+    }
+    addEventListener('resize', place); addEventListener('scroll', place, { passive: true });
+    document.addEventListener('keydown', onKey, true);
+    el.addEventListener('click', (e) => { const b = e.target.closest('[data-spot]'); close(b && b.dataset.spot !== 'skip' ? b.dataset.spot : false); });
+    card.focus({ preventScroll: true });
+  }
+
+  // The Facebook nudge stops once the visitor scrolls, taps or types anything
+  const evs = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+  const touched = (e) => {
+    if (e.target && e.target.closest && (e.target.closest('#spot') || e.target.closest('#welcome'))) return; // closing the intro doesn't count
+    document.body.classList.add('touched'); evs.forEach((ev) => removeEventListener(ev, touched));
+  };
+  evs.forEach((ev) => addEventListener(ev, touched, { passive: true }));
+
   // ---------- boot ----------
   let picked = false;
   try { picked = !!sessionStorage.getItem('role-picked'); } catch { /* ignore */ }
   lastRoute = location.hash.split('?')[0];
   render();
-  if (!picked) showWelcome();
+  if (!picked) showWelcome(); else maybeSpotlight();
 })();
