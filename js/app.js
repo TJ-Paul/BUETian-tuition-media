@@ -149,6 +149,22 @@
     lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true });
   }
 
+  // ---------- peak moments: a stamped card instead of a passing toast ----------
+  // The first one also asks for feedback, right at the high point of the demo.
+  function celebrate({ stamp, title, line, go, goLabel }) {
+    let ask = false;
+    try { ask = !localStorage.getItem('fb-asked'); if (ask) localStorage.setItem('fb-asked', '1'); } catch { /* ignore */ }
+    openModal(`<div class="modal-pad cel">
+      <span class="cel-stamp" aria-hidden="true">${stamp}</span>
+      <h2>${title}</h2>
+      <p class="modal-lead">${line}</p>
+      <div class="modal-actions"><button class="btn btn-quiet" data-action="close-modal">Close</button>${go ? `<a class="btn btn-primary" href="${go}" data-action="close-modal">${goLabel}</a>` : ''}</div>
+      ${ask ? `<div class="cel-ask"><b>That's the demo in action.</b><span>What would make it better? I read every message.</span>
+        <div class="dn-links"><a href="mailto:tjpaul770@gmail.com?subject=BUETian%20Tuition%20feedback" data-no-tr>${ic('mail')}<span>Email</span></a><a href="https://www.facebook.com/turjjo.paul" target="_blank" rel="noopener" data-no-tr>${ic('facebook')}<span>Facebook</span></a></div></div>` : ''}
+    </div>`, 'sm');
+  }
+  const celebrateLater = (opts) => setTimeout(() => celebrate(opts), 150); // after a page change has settled
+
   // ---------- header ----------
   function renderHeader() {
     const route = (location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]) || '';
@@ -254,17 +270,23 @@
       </div>
       <div class="detail-body">
         ${p.status === 'temp' ? `<div class="privacy-note" style="background:var(--warn-soft);border-color:#F0DDBE">${ic('hourglass')}<span>This tuition is <b>temporarily booked</b>. You can still apply as a backup — you'll be notified if it opens up again.</span></div>` : ''}
-        <div class="detail-grid"${idea('All the details a tutor needs at a glance — the same fields guardians fill in on the post form.')}>
-          <div><small>Class</small><span>${esc(p.klass)}</span></div>
-          <div><small>Medium</small><span>${esc(p.medium)}</span></div>
-          <div><small>Institution</small><span>${esc(p.institution)}</span></div>
-          <div><small>Student</small><span>${esc(p.studentGender)}</span></div>
-          <div><small>Location</small><span>${esc(p.area)} · ${esc(p.location)}</span></div>
-          <div><small>Salary</small><span class="mono">${salaryText(p)}</span></div>
-          <div><small>Schedule</small><span>${p.days} days/week · ${esc(p.time)}</span></div>
-          <div><small>Tutor preference</small><span>${p.tutorGender === 'Any' ? 'Male / Female' : esc(p.tutorGender)}</span></div>
-          <div><small>Start</small><span>${esc(p.start)}</span></div>
-          <div><small>Media fee</small><span style="color:var(--accent)">${tk(0)} — none</span></div>
+        <div class="detail-groups"${idea('The details in three groups: who the student is, when and where, and the money.')}>
+          <section class="dg"><h4>${ic('graduation-cap')}Student</h4><dl>
+            <div><dt>Class</dt><dd>${esc(p.klass)}</dd></div>
+            <div><dt>Medium</dt><dd>${esc(p.medium)}</dd></div>
+            <div><dt>Institution</dt><dd>${esc(p.institution)}</dd></div>
+            <div><dt>Student</dt><dd>${esc(p.studentGender)}</dd></div>
+          </dl></section>
+          <section class="dg"><h4>${ic('map-pin')}When and where</h4><dl>
+            <div><dt>Location</dt><dd>${esc(p.area)} · ${esc(p.location)}</dd></div>
+            <div><dt>Schedule</dt><dd>${p.days} days/week · ${esc(p.time)}</dd></div>
+            <div><dt>Start</dt><dd>${esc(p.start)}</dd></div>
+          </dl></section>
+          <section class="dg"><h4>${ic('wallet')}Money and tutor</h4><dl>
+            <div><dt>Salary</dt><dd class="mono">${salaryText(p)}</dd></div>
+            <div><dt>Media fee</dt><dd style="color:var(--accent)">${tk(0)} — none</dd></div>
+            <div><dt>Tutor preference</dt><dd>${p.tutorGender === 'Any' ? 'Male / Female' : esc(p.tutorGender)}</dd></div>
+          </dl></section>
         </div>
         <div class="detail-section"><h4>Subjects</h4><div class="tag-list">${p.subjects.map((s) => `<span class="chip">${esc(s)}</span>`).join('')}</div></div>
         ${p.notes ? guardianNote(p) : ''}
@@ -326,7 +348,8 @@
       e.preventDefault();
       state.applications.unshift({ id: uid('a'), postId: p.id, tutorId: ME_TUTOR, status: 'applied', message: msg.value.trim(), salary: Number($('#ap-sal').value) || null, at: Date.now() });
       notify('guardian', 'user-plus', `${t.short} (${t.dept} ’${t.batch}) applied to "${p.title}".`);
-      save(); closeModal(); render(); toast('Application sent. Track it in your dashboard.');
+      save(); closeModal(); render();
+      celebrate({ stamp: 'Applied', title: 'Application sent', line: `${esc(p.title)}. The guardian sees your note and profile; you'll be notified when they shortlist.`, go: '#/dashboard', goLabel: 'Track it' });
     });
   }
 
@@ -866,7 +889,9 @@
       state.posts.unshift(p);
       state.alerts.forEach((al) => { if (filtered(fromSnap(al.f)).some((x) => x.id === p.id)) notify('tutor', 'bell-ring', `New tuition matches your alert “${al.label}”.`); });
       save();
-      toast(f.who === 'guardian' ? 'Your tuition is live. Applicants will appear in your dashboard.' : 'Thanks for relaying — fellow BUETians can see it now.');
+      celebrateLater(f.who === 'guardian'
+        ? { stamp: 'Posted', title: 'Your tuition is live', line: 'Verified BUETians can see it and apply now. Applicants appear in your dashboard.', go: '#/dashboard', goLabel: 'See applicants' }
+        : { stamp: 'Relayed', title: 'Thanks for relaying', line: 'Fellow BUETians can see it now, with no media fee for anyone.' });
       location.hash = '#/tuitions';
       setTimeout(() => { const c = $('#card-' + p.id); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('flash'); } }, 80);
     });
@@ -1453,7 +1478,7 @@
       state.requests.unshift(rq);
       if (tid === ME_TUTOR) notify('tutor', 'hand', `${D.guardians[ME_GUARDIAN].short} asked if you can teach ${rq.klass}.`);
       save(); closeModal(); render();
-      toast(tid === ME_TUTOR ? 'Request sent. Switch to Tutor to answer it yourself.' : `Request sent to ${t.short}.`, 'send');
+      celebrate({ stamp: 'Requested', title: `Request sent to ${esc(t.short)}`, line: tid === ME_TUTOR ? 'Switch to Tutor to answer it yourself.' : 'They usually reply within a few hours. Here it takes a few seconds.', go: '#/dashboard', goLabel: 'See requests' });
       if (tid !== ME_TUTOR) setTimeout(() => acceptRequest(rq.id, true), 2600); // demo: other tutors reply on their own
     });
   }
@@ -1488,7 +1513,7 @@
     if (!state.engagements.some((e) => e.requestId === rq.id)) state.engagements.unshift({ ...base, id: uid('e'), tutorId: rq.tutorId, guardianId: rq.guardianId });
     if (rq.tutorId === ME_TUTOR) notify('tutor', 'circle-check', `Hired for ${title}. Contact details unlocked.`);
     save(); render();
-    toast(state.role === 'guardian' ? `${t.short} hired. Track classes and payments on your Profile.` : 'Hired! It’s now in your active tuitions.', 'circle-check');
+    celebrate({ stamp: 'Hired', title: state.role === 'guardian' ? `${esc(t.short)} is your tutor` : 'You’re hired', line: 'Contact details are unlocked. Classes and payments are tracked on your profile, the same for both sides.', go: '#/profile', goLabel: 'Open profile' });
   }
 
 
@@ -1587,6 +1612,7 @@
           <h2>You're all caught up</h2>
           <p class="muted">That's every ${feed === 'tuitions' ? 'open tuition' : 'tutor'} for now.</p>
           <div class="end-actions"><a class="btn btn-primary" href="${feed === 'tuitions' ? '#/tuitions' : '#/tutors'}">${ic('sliders-horizontal')}Search with filters</a><button class="btn btn-ghost" data-action="reel-top">${ic('arrow-up')}Back to top</button></div>
+          <div class="cel-ask end-ask"><b>That's every card in this demo.</b><span>What would make it better?</span><div class="dn-links"><a href="mailto:tjpaul770@gmail.com?subject=BUETian%20Tuition%20feedback" data-no-tr>${ic('mail')}<span>Email</span></a><a href="https://www.facebook.com/turjjo.paul" target="_blank" rel="noopener" data-no-tr>${ic('facebook')}<span>Facebook</span></a></div></div>
         </div></section>
       </div>
       <div class="reel-nav">
@@ -1733,7 +1759,7 @@
       if (!ad.plan.some((r) => r.subjects.length)) { toast('Add at least one subject.', 'circle-alert'); return; }
       ad.ranks = ad.ranks.filter((r) => r[0].trim() && r[1].trim());
       pr.ad = ad; pr.areas = f.areas; pr.rateMin = f.rateMin; pr.rateMax = Math.max(f.rateMin, f.rateMax); pr.listed = true;
-      save(); toast('Your ad is live. Guardians can find it in Explore and Search.', 'megaphone');
+      save(); celebrateLater({ stamp: 'Live', title: 'Your ad is live', line: 'Guardians can find it in Explore and Search, and request you directly.' });
       location.hash = '#/tutor/' + ME_TUTOR;
     };
     form.addEventListener('submit', (e) => { e.preventDefault(); publish(); });
@@ -2578,7 +2604,17 @@
     'Male or female': 'ছেলে বা মেয়ে', 'Male': 'ছেলে', 'Female': 'মেয়ে', 'Male / Female': 'ছেলে / মেয়ে', 'Apply': 'আবেদন করুন', 'Apply now': 'এখনই আবেদন করুন', 'Save': 'সেভ', 'Saved': 'সেভ করা',
     'Share': 'শেয়ার', 'Details': 'বিস্তারিত', 'Relayed': 'শেয়ার করা', "You're all caught up": 'সব দেখা শেষ', 'That\'s every open tuition for now.': 'এই মুহূর্তের সব খোলা টিউশন দেখা হয়েছে।',
     "That's every tutor for now.": 'এই মুহূর্তের সব টিউটর দেখা হয়েছে।', 'Search with filters': 'ফিল্টার দিয়ে খুঁজুন', 'Back to top': 'শুরুতে ফিরুন',
-    'Note': 'নোট', 'Copy and paste this into Claude for a detailed breakdown.': 'বিস্তারিত জানতে এটি কপি করে Claude-এ পেস্ট করুন।', 'One tap copies the whole guide below, with a short prompt in front.': 'এক ট্যাপে নিচের পুরো গাইড কপি হয়, সামনে ছোট একটি প্রম্পটসহ।', 'Everything BUETian Tuition can do': 'বুয়েটিয়ান টিউশন যা যা পারে', 'Every feature, explained in one place — for tutors, guardians and the curious.': 'সব ফিচার এক জায়গায় — টিউটর, অভিভাবক আর আগ্রহী সবার জন্য।', 'Copy guide': 'গাইড কপি করুন',
+    'Note': 'নোট', 'Applied': 'আবেদন হয়েছে', 'Requested': 'অনুরোধ গেছে', 'Hired': 'নিয়োগ হয়েছে', 'Posted': 'পোস্ট হয়েছে', 'Live': 'চালু',
+    'Application sent': 'আবেদন পাঠানো হয়েছে', 'Track it': 'ট্র্যাক করুন', 'See requests': 'অনুরোধ দেখুন', 'Open profile': 'প্রোফাইল খুলুন', 'You’re hired': 'আপনি নিয়োগ পেয়েছেন',
+    'Your tuition is live': 'আপনার টিউশন চালু হয়েছে', 'See applicants': 'আবেদনকারী দেখুন', 'Thanks for relaying': 'শেয়ার করার জন্য ধন্যবাদ', 'Your ad is live': 'আপনার বিজ্ঞাপন চালু হয়েছে',
+    "That's the demo in action.": 'এই হলো ডেমোটি।', 'What would make it better? I read every message.': 'কী করলে আরও ভালো হবে? প্রতিটি মেসেজ আমি পড়ি।',
+    "That's every card in this demo.": 'ডেমোর সব কার্ড দেখা শেষ।', 'What would make it better?': 'কী করলে আরও ভালো হবে?',
+    'Contact details are unlocked. Classes and payments are tracked on your profile, the same for both sides.': 'যোগাযোগের তথ্য খুলে গেছে। ক্লাস আর পেমেন্ট দুই পক্ষের প্রোফাইলে একইভাবে ট্র্যাক হয়।',
+    'Verified BUETians can see it and apply now. Applicants appear in your dashboard.': 'যাচাইকৃত বুয়েটিয়ানরা এখন দেখে আবেদন করতে পারবেন। আবেদনকারীরা ড্যাশবোর্ডে দেখাবে।',
+    'Fellow BUETians can see it now, with no media fee for anyone.': 'অন্য বুয়েটিয়ানরা এখন দেখতে পাচ্ছেন, কারও জন্য কোনো মিডিয়া ফি নেই।',
+    'Guardians can find it in Explore and Search, and request you directly.': 'অভিভাবকেরা এটি এক্সপ্লোর ও সার্চে খুঁজে পাবেন, সরাসরি অনুরোধও করতে পারবেন।',
+    'They usually reply within a few hours. Here it takes a few seconds.': 'সাধারণত কয়েক ঘণ্টায় উত্তর আসে। ডেমোতে কয়েক সেকেন্ডে।',
+    'Switch to Tutor to answer it yourself.': 'নিজে উত্তর দিতে টিউটর রোলে যান।', 'When and where': 'কখন ও কোথায়', 'Money and tutor': 'বেতন ও টিউটর', 'Copy and paste this into Claude for a detailed breakdown.': 'বিস্তারিত জানতে এটি কপি করে Claude-এ পেস্ট করুন।', 'One tap copies the whole guide below, with a short prompt in front.': 'এক ট্যাপে নিচের পুরো গাইড কপি হয়, সামনে ছোট একটি প্রম্পটসহ।', 'Everything BUETian Tuition can do': 'বুয়েটিয়ান টিউশন যা যা পারে', 'Every feature, explained in one place — for tutors, guardians and the curious.': 'সব ফিচার এক জায়গায় — টিউটর, অভিভাবক আর আগ্রহী সবার জন্য।', 'Copy guide': 'গাইড কপি করুন',
     'Keep your whole first month.': 'প্রথম মাসের পুরো বেতন আপনার।', 'Typical medias take half of a tutor\'s first salary. Here, nothing — not now, not later.': 'সাধারণ মিডিয়া টিউটরের প্রথম বেতনের অর্ধেক নিয়ে নেয়। এখানে কিছুই না — এখনো না, পরেও না।', 'Typical media': 'সাধারণ মিডিয়া', 'Here': 'এখানে', 'Fee': 'ফি', '50–60% of month one': 'প্রথম মাসের ৫০–৬০%', 'Who applies': 'কারা আবেদন করে', 'Anyone': 'যে কেউ', 'Verified BUETians': 'যাচাইকৃত বুয়েটিয়ান', 'Your number': 'আপনার নম্বর', 'Shared early': 'শুরুতেই শেয়ার হয়', 'After both confirm': 'দুই পক্ষ নিশ্চিত করার পর', 'Offers you can’t take': 'যে টিউশন নিতে পারছেন না', 'Lost': 'হারিয়ে যায়', 'Relayed to a BUETian': 'অন্য বুয়েটিয়ানের কাছে যায়', 'First month, compared': 'প্রথম মাস, তুলনায়', 'BDT': 'টাকা', 'Tutoring two students a year, that\'s': 'বছরে দুজন শিক্ষার্থী পড়ালে, তা হলো', 'that stays with you.': 'যা আপনার কাছেই থাকে।', 'Guardians': 'অভিভাবক', 'Verify once': 'একবার যাচাই করুন', 'Confirm you are a BUET student with your BUET email or student ID.': 'বুয়েট ইমেইল বা স্টুডেন্ট আইডি দিয়ে নিশ্চিত করুন আপনি বুয়েটের শিক্ষার্থী।', 'Find a match': 'মানানসই টিউশন খুঁজুন', 'Filter by class, medium, area and salary. Save the ones you like.': 'ক্লাস, মাধ্যম, এলাকা ও বেতন দিয়ে ফিল্টার করুন। পছন্দেরগুলো সেভ করুন।', 'Apply free': 'ফ্রিতে আবেদন করুন', 'Send a short note. Your department, batch and rating go with it.': 'ছোট একটি নোট পাঠান। আপনার ডিপার্টমেন্ট, ব্যাচ ও রেটিং সঙ্গে যায়।', 'Get confirmed': 'নিশ্চিত হোন', 'Chat after shortlisting. Contacts unlock once the guardian confirms.': 'শর্টলিস্ট হলে চ্যাট খোলে। অভিভাবক নিশ্চিত করলে যোগাযোগের তথ্য দেখা যায়।', 'If it is free, how does it keep running?': 'ফ্রি হলে এটি চলে কীভাবে?', 'The idea is a lean, volunteer-run platform. Hosting costs are small and could be covered by optional donations or alumni sponsorship — never by a cut of tutors’ salaries.': 'এটি স্বেচ্ছাসেবকদের চালানো ছোট একটি প্ল্যাটফর্ম। হোস্টিং খরচ কম, ঐচ্ছিক অনুদান বা অ্যালামনাই স্পনসরশিপে চলতে পারে — কখনো টিউটরের বেতন কেটে নয়।', 'Who can apply to tuitions?': 'কারা টিউশনে আবেদন করতে পারে?', 'Only current BUET students who pass verification (BUET email or student ID review). Guardians can post without verification, but every post is moderated.': 'শুধু যাচাইকৃত বর্তমান বুয়েট শিক্ষার্থীরা (বুয়েট ইমেইল বা স্টুডেন্ট আইডি যাচাই)। অভিভাবকেরা যাচাই ছাড়াই পোস্ট করতে পারেন, তবে প্রতিটি পোস্ট পর্যালোচনা করা হয়।', 'What does "Temporarily booked" mean?': '"সাময়িকভাবে বুকড" মানে কী?', 'A tutor is in a trial period. Guardians can keep the post visible so backups can apply in case it does not work out.': 'একজন টিউটর ট্রায়ালে আছেন। কাজ না হলে বিকল্প কেউ যেন আবেদন করতে পারেন, তাই অভিভাবক পোস্টটি খোলা রাখতে পারেন।', 'What is a relayed post?': 'শেয়ার করা পোস্ট কী?', 'If you hear of a tuition you can’t take, share it here. It reaches fellow BUETians instead of a paid media — the same thing you see in batch group chats, but organised.': 'যে টিউশন নিতে পারছেন না, এখানে শেয়ার করুন। টাকা নেওয়া মিডিয়ার বদলে তা অন্য বুয়েটিয়ানদের কাছে যায় — ব্যাচ গ্রুপের মতোই, তবে গোছানো।', 'Is my phone number public?': 'আমার ফোন নম্বর কি সবাই দেখতে পায়?', 'No. Phone numbers and exact addresses are revealed only after the guardian confirms a tutor.': 'না। অভিভাবক টিউটর নিশ্চিত করার পরই শুধু ফোন নম্বর ও সঠিক ঠিকানা দেখা যায়।', 'Have a tuition you can\'t take?': 'এমন টিউশন আছে যা নিতে পারছেন না?', 'Relay it to a fellow BUETian in under a minute.': 'এক মিনিটেই অন্য বুয়েটিয়ানকে দিয়ে দিন।', 'An independent, student-run idea. Not affiliated with or endorsed by the university administration.': 'শিক্ষার্থীদের চালানো একটি স্বাধীন উদ্যোগ। বিশ্ববিদ্যালয় প্রশাসনের সঙ্গে যুক্ত বা অনুমোদিত নয়।', 'Like a tuition poster, without designing one. Guardians see it in Explore and Search.': 'ডিজাইন ছাড়াই টিউশন পোস্টারের মতো। অভিভাবকেরা এটি এক্সপ্লোর ও সার্চে দেখেন।', 'Every ad is printed in the same poster style, so guardians compare tutors, not designs.': 'সব বিজ্ঞাপন একই পোস্টার স্টাইলে, যাতে অভিভাবকেরা ডিজাইন নয়, টিউটর তুলনা করেন।', 'Short and memorable — it’s the biggest text on your poster': 'ছোট আর মনে রাখার মতো — পোস্টারের সবচেয়ে বড় লেখা', 'One row per level. Choose subjects and whether it’s online, offline or both.': 'প্রতি লেভেলে এক সারি। বিষয় বেছে নিন, আর অনলাইন, অফলাইন নাকি দুটোই।', 'Add a level': 'লেভেল যোগ করুন', 'Online batch minimum': 'অনলাইন ব্যাচে ন্যূনতম', 'Who you prefer': 'যাদের পড়াতে চান', 'Where & availability': 'কোথায় ও কখন ফাঁকা', 'Areas for offline classes, and how many students you can still take.': 'অফলাইন ক্লাসের এলাকা, আর আরও কতজন শিক্ষার্থী নিতে পারবেন।', 'Slots open': 'খালি স্লট', 'A range helps guardians decide quickly.': 'একটি সীমা দিলে অভিভাবকেরা দ্রুত সিদ্ধান্ত নিতে পারেন।', 'From': 'থেকে', 'To': 'পর্যন্ত', 'Results': 'ফলাফল', 'Optional. Admission merit positions and your SSC/HSC record.': 'ঐচ্ছিক। ভর্তি পরীক্ষার মেধাক্রম আর আপনার এসএসসি/এইচএসসি ফল।', 'Add a result': 'ফল যোগ করুন', 'School': 'স্কুল', 'College': 'কলেজ', 'Scholarship or award': 'বৃত্তি বা পুরস্কার', '(optional)': '(ঐচ্ছিক)', 'Experience & approach': 'অভিজ্ঞতা ও পদ্ধতি', 'One point per line.': 'প্রতি লাইনে একটি পয়েন্ট।', 'Experience': 'অভিজ্ঞতা', 'No minimum': 'ন্যূনতম নেই', 'Level': 'লেভেল', 'Remove level': 'লেভেল সরান', 'Fewer': 'কমান', 'Exam': 'পরীক্ষা', 'Position': 'মেধাক্রম', 'Remove result': 'ফল সরান', 'Logged, waiting for confirmation. Tap to undo': 'লগ হয়েছে, নিশ্চিতের অপেক্ষায়। বাতিল করতে ট্যাপ করুন', 'Mark today’s class held': 'আজকের ক্লাস হয়েছে বলে চিহ্নিত করুন', 'Confirm a class': 'একটি ক্লাস নিশ্চিত করুন', 'Online & offline': 'অনলাইন ও অফলাইন', 'Filters': 'ফিল্টার', 'Swipe through tuitions': 'টিউশন সোয়াইপ করে দেখুন', 'Swipe through tutors': 'টিউটর সোয়াইপ করে দেখুন', 'Skip': 'বাদ দিন', 'Open Explore': 'এক্সপ্লোর খুলুন', 'Demo': 'ডেমো', 'Have feedback or ideas, or want to build this together?': 'মতামত বা আইডিয়া আছে, নাকি একসাথে বানাতে চান?', 'Tutors for you': 'আপনার জন্য টিউটর',
     'Request': 'অনুরোধ', 'Previous': 'আগের', 'Next': 'পরের', 'Tuition feed': 'টিউশন ফিড', 'Tutor feed': 'টিউটর ফিড', 'Interested': 'আগ্রহী', 'Requested': 'অনুরোধ পাঠানো হয়েছে', 'Hired': 'নিয়োগ হয়েছে',
     'Filters': 'ফিল্টার', 'Sort by': 'সাজান', 'Sort': 'সাজান', 'Newest': 'নতুন আগে', 'Highest salary': 'বেশি বেতন আগে', 'Fewest applicants': 'কম আবেদন আগে', 'Class': 'ক্লাস', 'Medium': 'মাধ্যম',
@@ -2732,14 +2768,6 @@
     el.addEventListener('click', (e) => { const b = e.target.closest('[data-spot]'); close(b && b.dataset.spot !== 'skip' ? b.dataset.spot : false); });
     card.focus({ preventScroll: true });
   }
-
-  // The Facebook nudge stops once the visitor scrolls, taps or types anything
-  const evs = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
-  const touched = (e) => {
-    if (e.target && e.target.closest && (e.target.closest('#spot') || e.target.closest('#welcome'))) return; // closing the intro doesn't count
-    document.body.classList.add('touched'); evs.forEach((ev) => removeEventListener(ev, touched));
-  };
-  evs.forEach((ev) => addEventListener(ev, touched, { passive: true }));
 
   // ---------- boot ----------
   let picked = false;

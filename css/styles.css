@@ -2689,7 +2689,61 @@ body.spot-open .main-nav a[data-nav="explore"]::after, body.spot-open .main-nav 
 
 .guide-lang-note { margin-top: 10px; padding: 8px 12px; border-radius: 4px; background: var(--hi-soft); font-size: 14px; color: var(--ink); }
 
-/* Facebook hand: three taps, then it rests; it leaves as soon as the visitor does anything */
-.fb-hand, .fb-hand i { animation-iteration-count: 3; }
-.fb-hand { animation-fill-mode: forwards; }
-body.touched .fb-hand { opacity: 0; transition: opacity .3s ease; animation: none; }
+/* Facebook hand: taps on a loop, forever */
+
+/* ==========================================================
+   UX laws pass
+   ========================================================== */
+/* Doherty: a usable first paint, and Home settles in under 300ms */
+.boot { margin: 0; padding: 40vh 16px 0; text-align: center; font-size: 15px; color: var(--ink-3); }
+.hero-c h1 { animation-duration: .3s; animation-delay: 0s; }
+.hero-search { animation-duration: .3s; animation-delay: .04s; }
+.hero-links { animation-duration: .3s; animation-delay: .08s; }
+.hero-contact, .hero-c .demo-note { animation-duration: .3s; animation-delay: .1s; }
+
+/* Hick: one moving signal on Home. Glows stay, but they no longer breathe. */
+.hero-guide::before { animation: none; opacity: .6; }
+.lang-toggle::before { animation: none; opacity: .45; }
+.spot-ring { animation: none; }
+
+/* Fitts: on touch screens every control is at least 44px, with room between neighbours */
+@media (pointer: coarse) {
+  .btn-sm, .eng-ask .btn-sm, .spot-btns .btn { min-height: 44px; }
+  .save-btn, .icon-btn, .icon-btn.sm, .hero-filter, .modal-close { min-width: 44px; min-height: 44px; }
+  .dn-links a { height: 44px; padding: 0 16px; font-size: 15px; }
+  .dn-links { gap: 10px; }
+  .eng-pay { height: 40px; padding: 0 14px; }
+  .lang-toggle { height: 40px; min-width: 44px; }
+  .log-link, .link-arrow, .hero-about { min-height: 44px; display: inline-flex; align-items: center; }
+  .chip-link, .quick-replies button { min-height: 40px; }
+  .check { min-height: 40px; }
+  .seg button { min-height: 40px; }
+}
+
+/* Miller: tuition details in three chunks instead of ten loose fields */
+.detail-groups { display: grid; gap: 10px; }
+.dg { padding: 12px 14px; border-radius: 6px; background: var(--raised); }
+.dg h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.dg h4 .lucide { width: 16px; height: 16px; color: var(--ink-3); }
+.dg dl { margin: 0; display: grid; gap: 6px; }
+.dg dl > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px; font-size: 15px; }
+.dg dt { color: var(--ink-3); }
+.dg dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+@media (min-width: 700px) { .detail-groups { grid-template-columns: 1fr 1fr; } .dg:first-child { grid-row: span 2; } }
+
+/* Peak-end: stamped success card, and the feedback ask at the high point */
+.cel { text-align: center; padding-top: 34px; }
+.cel h2 { font-size: 24px; }
+.cel .modal-lead { max-width: 34ch; margin: 8px auto 0; }
+.cel .modal-actions { justify-content: center; }
+.cel-stamp {
+  display: inline-block; margin-bottom: 14px; padding: 6px 16px; border: 3px solid var(--accent); border-radius: 4px; color: var(--accent);
+  font-size: 22px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; transform: rotate(-8deg);
+  animation: cel-stamp .38s cubic-bezier(.3, 1.5, .5, 1) .05s both;
+}
+@keyframes cel-stamp { from { opacity: 0; transform: rotate(-8deg) scale(1.9); } }
+.cel-ask { display: grid; justify-items: center; gap: 4px; margin-top: 20px; padding-top: 16px; border-top: 1.5px dashed var(--line-2); font-size: 14px; color: var(--ink-2); }
+.cel-ask b { color: var(--ink); font-size: 15px; }
+.cel-ask .dn-links { margin-top: 8px; }
+.end-ask { width: 100%; max-width: 320px; margin-top: 18px; }
+@media (prefers-reduced-motion: reduce) { .cel-stamp { animation: none; } }
