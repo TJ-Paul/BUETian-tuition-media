@@ -38,11 +38,11 @@ The `.nojekyll` file tells Pages to serve the files as they are. All paths are r
 | Apply with note, expected salary, available days | **Apply** (as a tutor) |
 | Post a tuition with live preview; relay mode for BUETians | Post a tuition |
 | **Find tutors**: browse verified BUETians who advertise themselves; filter by subject, class, area, tutor gender, budget, availability; save tutors | Find tutors (Explore tab on phones) |
-| **Tutor ads**: tutors build a poster-style self-advertisement (4 styles) with subjects per level and online/offline, areas, admission results, academics, experience, how students benefit, payment terms, online batch minimum and open slots — with a live preview | Tutor → **+** → *Advertise yourself*, or Profile → About → *Edit my ad* |
+| **Tutor ads**: tutors build a printed-poster self-advertisement (one shared style) with subjects per level and online/offline, areas, admission results, academics, experience, how students benefit, payment terms, online batch minimum and open slots — with a live preview | Tutor → **+** → *Advertise yourself*, or Profile → About → *Edit my ad* |
 | Tutor ad page: poster, Overview / Record / Reviews / Q&A tabs, **Interested** (like a reaction), public Q&A the tutor answers, request directly | Tap any tutor; posters also fill the Tutors feed in Explore |
 | Ad insights for tutors: views, interested, questions | Profile → About, and on your own ad |
 | Direct request → tutor accepts → guardian hires; chat opens on accept, hire adds the tuition to both profiles | **Request** on a tutor profile; **Requests** tab in the tutor dashboard; **Tutors you requested** in the guardian dashboard |
-| Profile tabs — tutor: Tuitions · Activity · History · About; guardian: Tutors · Activity · Posts · About. Listing, availability, bio and reviews live in About | Me / Profile |
+| Profile tabs — tutor: Tuitions · Activity (with past and relayed tuitions) · About; guardian: Tutors · Activity · Posts · About. Listing, availability, bio and reviews live in About | Me / Profile |
 | **Shared class log**: one record per tuition. Either side marks a class, the other confirms or flags it; payments show who marked them; notifications on both sides | Profile → Tuitions / Tutors (try Tutor and Guardian on *HSC 1st year — Higher Math*) |
 | First-visit role picker: Tutor, New BUETian, Guardian or Just looking | Shown when the link is opened |
 | Instant role switch, no reload | Role button in the top-right |

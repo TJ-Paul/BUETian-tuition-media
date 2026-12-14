@@ -216,6 +216,12 @@
     </article>`;
   }
 
+  // A guardian's (or relayer's) note, shown the same way everywhere
+  const guardianNote = (p, cls = '') => `<figure class="g-note ${cls}">
+      <figcaption>${ic('message-square-quote')}Note from the ${p.postedBy.kind === 'relay' ? 'BUETian who shared it' : 'guardian'}</figcaption>
+      <blockquote>${esc(p.notes)}</blockquote>
+    </figure>`;
+
   // ---------- post detail ----------
   function openPost(id) {
     const p = post(id); if (!p) return;
@@ -248,7 +254,7 @@
           <div><small>Media fee</small><span style="color:var(--accent)">${tk(0)} — none</span></div>
         </div>
         <div class="detail-section"><h4>Subjects</h4><div class="tag-list">${p.subjects.map((s) => `<span class="chip">${esc(s)}</span>`).join('')}</div></div>
-        ${p.notes ? `<div class="detail-section"><h4>Notes from the ${p.postedBy.kind === 'relay' ? 'BUETian who shared it' : 'guardian'}</h4><p class="muted">${esc(p.notes)}</p></div>` : ''}
+        ${p.notes ? guardianNote(p) : ''}
         <div class="privacy-note"${idea('Privacy by default: phone numbers and exact addresses stay hidden until a tutor is confirmed.')}>${ic('shield-check')}<span>Phone number and exact address are shared only after the guardian confirms a tutor. Never pay anyone to "unlock" a tuition here.</span></div>
         <div class="posted-by"><span class="avatar ${p.postedBy.kind === 'relay' ? '' : 'warm'}">${initials(by.name)}</span>
           ${p.postedBy.kind === 'relay' ? `Relayed by ${esc(by.short)} · ${by.dept} ’${by.batch} <span class="verified">${ic('badge-check')}Verified BUETian</span>` : `Posted by guardian · ${esc(by.short)}`}
@@ -422,30 +428,27 @@
 
   function renderHome() {
     const g = state.role === 'guardian';
-    const topTutors = g ? allTutors().filter((t) => t.available).sort((a, b) => b.rating - a.rating || b.reviews - a.reviews).slice(0, 4) : [];
-    const latest = state.posts.filter((p) => p.status !== 'booked').sort((a, b) => b.postedAt - a.postedAt).slice(0, 3);
-    const openCount = state.posts.filter((p) => p.status !== 'booked').length + 370;
     app.innerHTML = `
     <section class="hero-c">
+      <div class="hero-doodles" aria-hidden="true">
+        <svg class="dd d-graph" viewBox="0 0 120 100"><path pathLength="1" d="M12 88 H112"/><path pathLength="1" d="M22 94 V8"/><path pathLength="1" d="M30 18 Q64 150 102 18"/><path pathLength="1" d="M106 84 l6 4 -6 4 M18 14 l4 -6 4 6"/></svg>
+        <svg class="dd d-atom" viewBox="0 0 100 100"><ellipse pathLength="1" cx="50" cy="50" rx="42" ry="14"/><ellipse pathLength="1" cx="50" cy="50" rx="42" ry="14" transform="rotate(60 50 50)"/><ellipse pathLength="1" cx="50" cy="50" rx="42" ry="14" transform="rotate(-60 50 50)"/><circle class="fill" cx="50" cy="50" r="4"/></svg>
+        <svg class="dd d-tri" viewBox="0 0 100 90"><path pathLength="1" d="M10 80 L90 80 L32 12 Z"/><path pathLength="1" d="M74 80 A16 16 0 0 0 79 68"/><path pathLength="1" d="M32 80 V68 H44"/></svg>
+        <svg class="dd d-wave" viewBox="0 0 140 40"><path pathLength="1" d="M4 22 q8 -16 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0"/></svg>
+        <svg class="dd d-zig hi" viewBox="0 0 120 40"><path pathLength="1" d="M4 30 L22 10 L40 30 L58 10 L76 30 L94 10 L112 30"/></svg>
+        <svg class="dd d-plus" viewBox="0 0 60 60"><path pathLength="1" d="M14 4 V24 M4 14 H24"/><path pathLength="1" d="M44 36 V52 M36 44 H52"/><circle class="fill" cx="46" cy="12" r="3"/></svg>
+        <svg class="dd d-loop hi" viewBox="0 0 120 60"><path pathLength="1" d="M6 40 C30 4 52 4 46 30 C40 56 70 52 84 26 C92 12 104 14 114 22"/></svg>
+      </div>
       <div class="container hero-c-grid">
       <div class="hero-c-inner">
         <h1>Tuition for BUETians.<br/><em>Zero media fee.</em></h1>
-        <p class="hero-lead">Guardians post directly. Verified BUET students apply. You keep every taka.</p>
         <form class="hero-search" id="hero-search"${idea('Quick search: jumps straight to the tuition board with your search applied.')}>
           ${ic('search')}<input id="hero-q" type="search" placeholder="${g ? 'Subject, area or tutor name' : 'Subject, class or area'}" aria-label="${g ? 'Search tutors' : 'Search tuitions'}" autocomplete="off"/>
           <button class="btn btn-primary" type="submit">Search</button>
         </form>
-        <div class="hero-chips"${idea('One-tap shortcuts that open the board with a filter already set.')}>
-          ${(g ? QUICK_G : QUICK).map((q, i) => `<button class="chip-link" data-action="quick-filter" data-i="${i}">${q.label}</button>`).join('')}
-        </div>
         <div class="hero-links">
           <a class="glow-btn hero-guide" href="#/guide"${idea('The full guide: every feature explained, with a one-tap copy to paste into Claude for a detailed breakdown.')}>${ic('book-open')}<span>See everything this app can do</span>${ic('arrow-right')}</a>
-          <a class="hero-about" href="#/about"${idea('Why this exists, the fee calculator, how it works, and the FAQ — kept on their own page so Home stays clear.')}>How it works ${ic('arrow-right')}</a>
         </div>
-      </div>
-      <div class="hero-board">
-        <div class="hero-board-head"><h2>${g ? 'Tutors open to new students' : 'On the board now'}</h2><a class="link-arrow" href="${g ? '#/tutors' : '#/tuitions'}">See all ${ic('arrow-right')}</a></div>
-        <div class="post-list">${g ? topTutors.slice(0, 3).map((t) => tutorCard(t)).join('') : latest.map((p) => postCard(p)).join('')}</div>
       </div>
       </div>
     </section>`;
@@ -1141,14 +1144,13 @@
   const interestCount = (t) => t.interested + (state.interested.includes(t.id) ? 1 : 0);
   const modeLabel = (m) => (m === 'Both' ? 'Online & offline' : m);
   const PZ_LEVEL = { primary: 'Class 1–5', junior: 'Class 6–8', ssc: 'SSC', hsc: 'HSC', olevel: 'O Level', alevel: 'A Level', admission: 'Admission' };
-  const POSTER_THEMES = [['clean', 'Clean'], ['chalk', 'Chalkboard'], ['notebook', 'Notebook'], ['print', 'Print']];
 
   // The self-advertisement poster (original styles, rendered in HTML)
   function posterHTML(t, opts = {}) {
     const c = !!opts.compact;
     const plan = c ? t.plan.slice(0, 3) : t.plan;
     const ranks = (t.ranks || []).filter((r) => r[0] && r[1]).slice(0, c ? 3 : 6);
-    return `<div class="poster theme-${t.theme} ${c ? 'compact' : ''}">
+    return `<div class="poster theme-print ${c ? 'compact' : ''}">
       <div class="pz-head">
         <p class="pz-tag">${esc(t.tagline || 'Your headline here')}</p>
         <span class="pz-slots ${t.slots ? '' : 'full'}">${t.slots ? `${t.slots} slot${t.slots > 1 ? 's' : ''} open` : 'Fully booked'}</span>
@@ -1495,7 +1497,7 @@
             <div>${ic('school')}<span><small>Student</small>${esc(p.studentGender)}${p.institution !== '—' ? ' · ' + esc(p.institution) : ''}</span></div>
           </div>
           <div class="tag-list">${p.subjects.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div>
-          ${p.notes ? `<p class="reel-notes">“${esc(p.notes)}”</p>` : ''}
+          ${p.notes ? guardianNote(p, 'reel-notes') : ''}
         </div>
         <div class="reel-foot">
           <div class="posted-by"><span class="avatar ${p.postedBy.kind === 'relay' ? '' : 'warm'}">${initials(by.name)}</span><span>${p.postedBy.kind === 'relay' ? `Relayed by ${esc(by.short)}` : `Guardian · ${esc(by.short)}`}</span></div>
@@ -1600,9 +1602,8 @@
       <div class="compose">
         <form class="card" id="ad-form" novalidate>
           <div class="form-section">
-            <h3>Style</h3><p>Pick a look. You can change it any time.</p>
-            <div class="theme-pick" id="ad-theme"${idea('Four original poster styles.')}>${POSTER_THEMES.map(([k, l]) => `<button type="button" data-v="${k}" class="${ad.theme === k ? 'on' : ''}"><span class="sw theme-${k}"></span>${l}</button>`).join('')}</div>
-            <div class="field" style="margin-top:18px"><label for="ad-tag">Headline</label><input class="input" id="ad-tag" maxlength="48" value="${esc(ad.tagline)}" placeholder="e.g. From basics to board top"/><span class="hint">Short and memorable — it’s the biggest text on your poster</span></div>
+            <h3>Headline</h3><p>Every ad is printed in the same poster style, so guardians compare tutors, not designs.</p>
+            <div class="field"><label for="ad-tag">Headline</label><input class="input" id="ad-tag" maxlength="48" value="${esc(ad.tagline)}" placeholder="e.g. From basics to board top"/><span class="hint">Short and memorable — it’s the biggest text on your poster</span></div>
           </div>
           <div class="form-section">
             <h3>What you teach</h3><p>One row per level. Choose subjects and whether it’s online, offline or both.</p>
@@ -1696,7 +1697,6 @@
     $('#ad-ranks').addEventListener('input', (e) => { const row = e.target.closest('.rank-edit-row'); if (!row) return; const i = Number(row.dataset.i); ad.ranks[i][e.target.dataset.k === 'exam' ? 0 : 1] = e.target.value; preview(); });
     $('#ad-ranks').addEventListener('click', (e) => { const b = e.target.closest('[data-k="remove"]'); if (!b) return; ad.ranks.splice(Number(b.closest('.rank-edit-row').dataset.i), 1); drawRanks(); preview(); });
     $('#ad-rank-add').addEventListener('click', () => { if (ad.ranks.length >= 6) return toast('Up to six results.', 'info'); ad.ranks.push(['', '']); drawRanks(); $('#ad-ranks .rank-edit-row:last-child input').focus(); });
-    $('#ad-theme').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; ad.theme = b.dataset.v; $$('#ad-theme button').forEach((x) => x.classList.toggle('on', x === b)); preview(); });
     $('#ad-areas').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; b.classList.toggle('on'); f.areas = $$('#ad-areas .on').map((x) => x.dataset.v); preview(); });
     $('.stepper').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; ad.slots = Math.max(0, Math.min(9, ad.slots + Number(b.dataset.step))); $('#ad-slots').textContent = ad.slots; preview(); });
     form.addEventListener('input', () => { read(); preview(); });
@@ -1883,25 +1883,27 @@
     else if (!todayC.ok) todayBtn = `<span class="today-ok wait">${ic('bell-dot')}Confirm today above</span>`;
     else todayBtn = `<span class="today-ok">${ic('check-check')}Today confirmed</span>`;
 
+    const pct = Math.min(100, (confirmed / plan) * 100);
     return `<article class="eng">
       <div class="eng-top">
         <div style="min-width:0">
-          <h4>${esc(e.title)}</h4>
-          <div class="post-sub"><span>${esc(otherName)}</span><span class="sep"></span><span class="mono">${tk(e.salary)}/mo</span></div>
+          <div class="eng-title"><h4>${esc(engName(e))}</h4><button class="icon-btn sm eng-rename" data-action="rename-eng" data-id="${e.id}" aria-label="Rename this tuition" title="Rename — only you see this name"${idea('Call this tuition whatever helps you remember it. Only you see the name.')}>${ic('pencil')}</button></div>
+          ${engName(e) !== e.title ? `<p class="eng-orig">Posted as ${esc(e.title)}</p>` : ''}
+          <p class="eng-sub">${esc(otherName)} · <span class="mono">${tk(e.salary)}/mo</span></p>
         </div>
-        <button class="pill pay-pill ${paidBy ? 'confirmed' : 'shortlisted'}" data-action="toggle-paid" data-id="${e.id}" title="${paidBy ? `Marked paid by ${paidWho} — tap to undo` : `Tap to mark ${monthName()} ${tutorSide ? 'received' : 'paid'}`}"${idea('This month’s salary. Tap to mark it paid — both sides see it, with who marked it.')}>${ic(paidBy ? 'circle-check' : 'clock')}${paidBy ? 'Paid' : 'Due'} · ${monthName().slice(0, 3)}</button>
+        <button class="eng-pay ${paidBy ? 'paid' : ''}" data-action="toggle-paid" data-id="${e.id}" title="${paidBy ? `Marked paid by ${paidWho} — tap to undo` : `Tap to mark ${monthName()} ${tutorSide ? 'received' : 'paid'}`}"${idea('This month’s salary. Tap to mark it paid — both sides see it, with who marked it.')}>${ic(paidBy ? 'circle-check' : 'clock')}${paidBy ? 'Paid' : 'Due'}</button>
       </div>
-      ${toConfirm.length ? `<div class="confirm-box"${idea('The other side marked a class. Confirm it, or say it didn’t happen — nothing is counted silently.')}>${toConfirm.slice(-2).map((c) => `<div class="confirm-row">
-          <span class="cr-text">${ic('bell-dot')}<span><b>${esc(who(c.by))}</b> marked <b>${fmtDay(c.d)}</b></span></span>
-          <span class="cr-actions"><button class="btn btn-accent btn-sm" data-action="confirm-class" data-id="${e.id}" data-d="${c.d}">Confirm</button><button class="btn btn-quiet btn-sm" data-action="dispute-class" data-id="${e.id}" data-d="${c.d}">Didn’t happen</button></span>
-        </div>`).join('')}</div>` : ''}
-      <div class="eng-progress"${idea('Confirmed classes this month (solid) and ones still waiting for a confirmation (light), against the plan.')}>
-        <div class="eng-progress-label"><span>${monthName()}</span><span><span class="mono">${confirmed}/${plan}</span>${waiting ? `<span class="subtle"> · ${waiting} waiting</span>` : ''}</span></div>
-        <div class="meter two"><i style="width:${Math.min(100, (confirmed / plan) * 100)}%"></i><i class="wait" style="width:${Math.min(100 - Math.min(100, (confirmed / plan) * 100), (waiting / plan) * 100)}%"></i></div>
+      ${toConfirm.length ? toConfirm.slice(-2).map((c) => `<div class="eng-ask"${idea('The other side marked a class. Confirm it, or say it didn’t happen — nothing is counted silently.')}>
+          <span>${esc(who(c.by))} marked <b>${fmtDay(c.d)}</b></span>
+          <span class="eng-ask-btns"><button class="btn btn-primary btn-sm" data-action="confirm-class" data-id="${e.id}" data-d="${c.d}">Confirm</button><button class="btn btn-quiet btn-sm" data-action="dispute-class" data-id="${e.id}" data-d="${c.d}">No</button></span>
+        </div>`).join('') : ''}
+      <div class="eng-bar"${idea('Confirmed classes this month (solid) and ones still waiting for a confirmation (striped), against the plan.')}>
+        <div class="meter two"><i style="width:${pct}%"></i><i class="wait" style="width:${Math.min(100 - pct, (waiting / plan) * 100)}%"></i></div>
+        <span class="eng-count"><span class="mono">${confirmed}/${plan}</span> classes</span>
       </div>
       <div class="eng-foot">
         ${todayBtn}
-        <button class="log-link" data-action="toggle-log" data-id="${e.id}" aria-expanded="${logOpen}"${idea('The shared class log. You and the other side see exactly the same entries, who marked each one, and whether it was confirmed.')}>Class log${ic('chevron-down', 'log-chev')}</button>
+        <button class="log-link" data-action="toggle-log" data-id="${e.id}" aria-expanded="${logOpen}"${idea('The shared class log. You and the other side see exactly the same entries, who marked each one, and whether it was confirmed.')}>Log${ic('chevron-down', 'log-chev')}</button>
       </div>
       ${logOpen ? `<div class="log-panel">
         <ul class="log-list">${e.classes.slice(-6).reverse().map((c) => `<li><span class="log-day">${fmtDay(c.d)}</span><span class="log-by">by ${esc(who(c.by))}</span>${status(c)}</li>`).join('') || '<li class="subtle">No classes logged yet.</li>'}</ul>
@@ -1913,6 +1915,50 @@
         </div>
       </div>` : ''}
     </article>`;
+  }
+
+  // Each side can give a tuition its own name; only they see it. Messages to the other side keep the original title.
+  const engName = (e) => (e.nick && e.nick[myBySide()]) || e.title;
+
+  // Compact tile: title, who, progress, and one action. Tap the tile for everything else.
+  function engagementTile(e) {
+    const tutorSide = state.role === 'tutor'; const me = myBySide(); const other = me === 't' ? 'g' : 't';
+    const mk = monthKey(); const plan = plannedPerMonth(e);
+    const month = e.classes.filter((c) => c.d.startsWith(mk) && !c.disputed);
+    const confirmed = month.filter((c) => c.ok).length; const waiting = month.length - confirmed;
+    const todayC = e.classes.find((c) => c.d === dayKey(new Date()) && !c.disputed);
+    const toConfirm = e.classes.filter((c) => !c.ok && !c.disputed && c.by !== me);
+    const paid = !!e.paid[mk];
+    const pct = Math.min(100, (confirmed / plan) * 100);
+    let act;
+    if (toConfirm.length) act = `<button class="et-act need" data-action="open-eng" data-id="${e.id}" aria-label="Confirm a class" title="${toConfirm.length} to confirm">${ic('bell-dot')}</button>`;
+    else if (!todayC) act = `<button class="et-act" data-action="log-class" data-id="${e.id}" aria-label="${tutorSide ? 'Log today’s class' : 'Mark today’s class held'}" title="${tutorSide ? 'Log today’s class' : 'Mark class held'}"${idea('One tap after each class. The other side sees it and confirms.')}>${ic('check')}</button>`;
+    else if (!todayC.ok && todayC.by === me) act = `<button class="et-act wait" data-action="log-class" data-id="${e.id}" aria-label="Logged, waiting for confirmation. Tap to undo" title="Waiting for ${esc(sideName(e, other))}. Tap to undo">${ic('clock')}</button>`;
+    else act = `<span class="et-act done" role="img" aria-label="Today confirmed" title="Today confirmed">${ic('check-check')}</span>`;
+    return `<article class="eng-tile" data-action="open-eng" data-id="${e.id}" tabindex="0" role="button" aria-label="${esc(engName(e))}: open details">
+      <div class="et-top">
+        <span class="et-pay ${paid ? 'paid' : ''}">${paid ? 'Paid' : 'Due'}</span>
+        ${toConfirm.length ? `<span class="et-flag">${toConfirm.length} to confirm</span>` : ''}
+        <span class="et-count" title="Classes confirmed this month"><b class="mono">${confirmed}</b>/${plan}</span>
+      </div>
+      <h4>${esc(engName(e))}</h4>
+      <div class="et-foot">
+        <p class="et-sub">${esc(sideName(e, other))}</p>
+        ${act}
+      </div>
+      <div class="meter two"><i style="width:${pct}%"></i><i class="wait" style="width:${Math.min(100 - pct, (waiting / plan) * 100)}%"></i></div>
+    </article>`;
+  }
+  function openEng(id) {
+    const e = state.engagements.find((x) => x.id === id); if (!e) return;
+    openLogs.add(id);
+    openModal(`<div class="eng-detail" data-eng="${id}">${engagementCard(e)}</div>`, 'sm');
+  }
+  // Keep an open detail sheet in step after an action re-renders the page
+  function refreshEngSheet() {
+    const box = $('#modal-root:not([hidden]) .eng-detail'); if (!box) return;
+    const e = state.engagements.find((x) => x.id === box.dataset.eng); if (!e) return;
+    box.innerHTML = engagementCard(e); icons();
   }
 
   const pStat = (value, label, hint) => `<div class="p-stat"${hint ? idea(hint) : ''}><b class="mono">${value}</b><span>${label}</span></div>`;
@@ -1949,15 +1995,14 @@
       ['star', 'Top rated', v && t.rating >= 4.8],
       ['trophy', '10 tuitions', lifetime >= 10],
     ];
-    const tabs = pTabs([['tuitions', 'Tuitions'], ['activity', 'Activity'], ['history', 'History'], ['about', 'About']]);
+    const tabs = pTabs([['tuitions', 'Tuitions'], ['activity', 'Activity'], ['about', 'About']]);
     let body = '';
     if (profileTab === 'tuitions') {
-      body = engs.length ? `<div class="eng-list">${engs.map(engagementCard).join('')}</div>` : quietEmpty('book-open', 'No active tuitions yet.', '#/tuitions', 'Find one');
+      body = engs.length ? `<div class="eng-grid">${engs.map(engagementTile).join('')}</div>` : quietEmpty('book-open', 'No active tuitions yet.', '#/tuitions', 'Find one');
     } else if (profileTab === 'activity') {
       body = pSec('Classes', `${hm.total} in 12 weeks · ${hm.streak}-week streak`, `<div class="card card-pad">${hm.html}</div>`, 'Every logged class fills a square. Weeks in a row with at least one class build your streak.')
-        + pSec('Earnings', `${tk(received)} of ${tk(expected)} this month`, `<div class="card card-pad">${monthlyBars(engs, 'Received')}</div>`, 'Salary you marked as received each month. The current month counts only what is already paid.');
-    } else if (profileTab === 'history') {
-      body = pSec('Past tuitions', history.length ? `${lifetime} taken in total` : '', history.length ? `<div class="card">${history.map((h) => `<div class="hist-row"><div><b>${esc(h.title)}</b><span>${esc(h.area)} · ${h.period}</span></div><span class="hist-rate">${ic('star')}${h.rating}</span></div>`).join('')}</div>` : quietEmpty('history', 'Finished tuitions will be listed here.'))
+        + pSec('Earnings', `${tk(received)} of ${tk(expected)} this month`, `<div class="card card-pad">${monthlyBars(engs, 'Received')}</div>`, 'Salary you marked as received each month. The current month counts only what is already paid.')
+        + pSec('Past tuitions', history.length ? `${lifetime} taken in total` : '', history.length ? `<div class="card">${history.map((h) => `<div class="hist-row"><div><b>${esc(h.title)}</b><span>${esc(h.area)} · ${h.period}</span></div><span class="hist-rate">${ic('star')}${h.rating}</span></div>`).join('')}</div>` : quietEmpty('history', 'Finished tuitions will be listed here.'))
         + pSec('Shared with BUETians', relays.length ? `${filled} of ${relays.length} filled` : '', relays.length ? `<div class="card">${relays.map((r) => `<div class="side-row"><button class="side-main" data-action="open-post" data-id="${r.id}"><b>${esc(r.title)}</b><span>${esc(r.area)} · ${statusLabel[r.status]}</span></button></div>`).join('')}</div>` : quietEmpty('repeat-2', 'Offers you relay will show here.', '#/post', 'Relay a tuition'), 'Tuitions you relayed to fellow BUETians instead of a paid media.');
     } else {
       body = `<div class="card about-card">
@@ -1982,8 +2027,8 @@
       <section class="p-hero">
         <span class="avatar xl">${v ? initials(t.name) : 'NB'}</span>
         <div class="p-id">
-          <h1>${esc(v ? t.name : 'New BUETian')}</h1>
-          <div class="p-sub">${v ? `<span class="verified">${ic('badge-check')}Verified</span><span>${t.dept} ’${t.batch}</span>` : `<span>Not verified yet</span>`}<span class="avail-dot ${pr.available ? 'on' : ''}">${pr.available ? 'Open to tuitions' : 'Not taking tuitions'}</span></div>
+          <h1>${esc(v ? t.name : 'New BUETian')}${v ? `<span class="p-tick" title="Verified BUETian" aria-label="Verified">${ic('badge-check')}</span>` : ''}</h1>
+          <div class="p-sub">${v ? `<span>${t.dept} ’${t.batch}</span>` : `<span>Not verified yet</span>`}</div>
         </div>
         <button class="icon-btn" data-action="edit-profile" aria-label="Edit profile" title="Edit profile"${idea('Edit your headline, bio, rate, subjects and areas — what guardians see.')}>${ic('pencil')}</button>
       </section>
@@ -1997,6 +2042,7 @@
       ${tabs}
       <div class="p-body">${body}</div>
     </div>`;
+    refreshEngSheet();
   }
 
   function guardianProfile() {
@@ -2010,7 +2056,7 @@
     const tabs = pTabs([['tutors', 'Tutors'], ['activity', 'Activity'], ['posts', 'Posts'], ['about', 'About']]);
     let body = '';
     if (profileTab === 'tutors') {
-      body = engs.length ? `<div class="eng-list">${engs.map(engagementCard).join('')}</div>` : quietEmpty('users', 'Hire a tutor and they will show up here.', '#/tutors', 'Find tutors');
+      body = engs.length ? `<div class="eng-grid">${engs.map(engagementTile).join('')}</div>` : quietEmpty('users', 'Hire a tutor and they will show up here.', '#/tutors', 'Find tutors');
     } else if (profileTab === 'activity') {
       body = pSec('Classes held', `${hm.total} in 12 weeks`, `<div class="card card-pad">${hm.html}</div>`, 'Each class marked as held fills a square — an easy way to keep an eye on regularity.')
         + pSec('Payments', 'To tutors', `<div class="card card-pad">${monthlyBars(engs, 'Paid to tutors')}</div>`);
@@ -2043,6 +2089,7 @@
       ${tabs}
       <div class="p-body">${body}</div>
     </div>`;
+    refreshEngSheet();
   }
 
   // ---------- search alerts (managed from the Search page) ----------
@@ -2123,7 +2170,9 @@
     const [route, arg] = raw.split('?')[0].split('/');
     $('#notif-pop').hidden = true;
     document.body.classList.toggle('explore-mode', route === 'explore');
-    document.body.classList.toggle('show-footer', ['', 'about', 'guide'].includes(route || ''));
+    document.body.classList.toggle('home-mode', !route);
+    document.body.classList.toggle('is-guardian', state.role === 'guardian');
+    document.body.classList.toggle('show-footer', ['about', 'guide'].includes(route || ''));
     switch (route) {
       case 'explore': renderExplore(); break;
       case 'about': renderAbout(); break;
@@ -2191,6 +2240,25 @@
       case 'del-alert': state.alerts = state.alerts.filter((a) => a.id !== id); save(); if (!$('#modal-root').hidden) { openAlerts(); } render(); toast('Alert removed.', 'bell-off'); break;
       case 'edit-profile': openEditProfile(); break;
       case 'rate': openRate(id); break;
+      case 'open-eng': openEng(id); break;
+      case 'rename-eng': {
+        const en = state.engagements.find((x) => x.id === id); const box = el.closest('.eng-title'); if (!en || !box) break;
+        const card = box.parentElement; card.querySelector('.eng-orig')?.remove();
+        box.outerHTML = `<form class="eng-rename-form" id="eng-rename"><label class="sr-only" for="eng-name">Tuition name</label>
+          <input class="input" id="eng-name" maxlength="60" autocomplete="off" value="${esc(engName(en))}"/>
+          <span class="eng-rename-row"><span class="hint">Only you see this name. Leave it empty to use “${esc(en.title)}”.</span>
+          <span class="eng-rename-btns"><button type="button" class="btn btn-quiet btn-sm" data-action="rename-cancel">Cancel</button><button class="btn btn-primary btn-sm">Save</button></span></span></form>`;
+        const f = $('#eng-rename'); const inp = $('#eng-name'); inp.focus(); inp.select();
+        f.addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const v = inp.value.trim().replace(/\s+/g, ' '); const me = myBySide();
+          en.nick = en.nick || {};
+          if (!v || v === en.title) delete en.nick[me]; else en.nick[me] = v;
+          save(); render(); toast(v && v !== en.title ? 'Renamed. Only you see this name.' : 'Back to the original name.', 'pencil');
+        });
+        break;
+      }
+      case 'rename-cancel': render(); break;
       case 'log-class': {
         const en = state.engagements.find((x) => x.id === id); if (!en) break;
         const me = myBySide(); const d = dayKey(new Date());
@@ -2380,6 +2448,7 @@
       if (['ArrowUp', 'PageUp', 'k'].includes(e.key)) { e.preventDefault(); reelStep(-1); return; }
     }
     if (e.key === 'Escape') { closeModal(); $('#notif-pop').hidden = true; $('#filters')?.classList.remove('open'); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.eng-tile')) { e.preventDefault(); openEng(e.target.dataset.id); }
   });
 
   // ======================================================

@@ -72,7 +72,7 @@ When you open the link, you're asked who you want to be, and you start on Home. 
 
 ## 10. For tutors: advertise yourself (tutor ads)
 Instead of designing a poster and posting it on Facebook, tutors build one here and guardians find it in Explore and Search.
-- Four poster styles: Clean, Chalkboard, Notebook and Print.
+- One poster style for everyone (Print), so guardians compare tutors rather than designs.
 - A headline (the big text on the poster).
 - What you teach: one row per level (Class 1–5, 6–8, SSC, HSC, O/A Level, Admission) with subjects and Online / Offline / Both.
 - Preferred areas for offline classes, and open slots (at zero you show as fully booked).
@@ -103,9 +103,9 @@ Instead of designing a poster and posting it on Facebook, tutors build one here 
 
 ## 14. Profile — your home base
 ### Tutor
-- Tuitions: every active tuition with this month's classes and payment status.
+- Tuitions: one tile per active tuition, showing this month's classes and payment status, with one button to log today's class. Tap a tile for the full card: confirm classes, mark salary paid, and the shared class log. The pencil next to the title renames a tuition to whatever helps you remember it; only you see that name.
 - Activity: a 12-week class grid, a weekly streak and a six-month earnings chart.
-- History: past tuitions with ratings, and tuitions you relayed to others.
+- Activity also lists past tuitions with ratings, and tuitions you relayed to others.
 - About: bio, subjects and areas, "Open to tuitions" and "Show me to guardians" switches, ad insights, badges and reviews.
 ### Guardian
 - Tutors: every hired tutor with classes and payments, and a Rate tutor option.
@@ -122,7 +122,7 @@ Instead of designing a poster and posting it on Facebook, tutors build one here 
 
 ## 16. Relay a tuition
 - Heard of a tuition you can't take? Post it as a relay so it reaches another BUETian instead of a paid media.
-- Relayed posts are labelled, and your relays appear in your History.
+- Relayed posts are labelled, and your relays appear under Activity on your profile.
 
 ## 17. Safety and trust
 - BUET-only tutors with student verification.
