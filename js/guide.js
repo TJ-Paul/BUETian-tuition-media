@@ -26,18 +26,20 @@ When you open the link, you're asked who you want to be, and you start on Home. 
 - Just looking: browse as a visitor without an account.
 
 ## 4. Getting around
-- Phones: a bottom bar with just Home, Explore (centre) and Me. The top bar holds Search, + (post something), Inbox, notifications and your account.
+- Phones: a bottom bar with Home, Explore, Search and Me. The top bar holds the language button, Idea mode, + (post something), Inbox, notifications and your account.
 - Laptops: a left sidebar with Home, Explore, Search, Post a tuition, Dashboard, Messages and Profile. On smaller laptops it shrinks to icons only.
+- Language (বাং / EN button): switches the whole interface between English and Bangla. People's own words, like tuition titles, names and notes, stay as written. Key headings also carry a second line in the other language.
+- Dark mode (in your account menu): a chalkboard theme, deep green-black with chalk-white text. Your choice is remembered on this device.
 - Idea mode (bulb button): turns on highlights that explain what each button and feature does. Off by default, so the app stays clean.
 - Notifications (bell): shortlists, new applicants, requests, questions, class confirmations, payments and matching new tuitions.
 
 ## 5. Home
-- A clean start: headline, one search bar and one-tap shortcuts (for example HSC, Physics, Dhanmondi).
-- Guardians see tutor shortcuts instead (Physics, Female tutor, Online classes…) and search tutors directly.
-- "How it works" opens a separate page with a fee calculator, a comparison with typical medias, the steps for tutors and guardians, and an FAQ.
+- A clean start on graph paper with a few study doodles: the headline, one search bar and a glowing button to this guide.
+- Guardians search tutors directly from the same bar.
+- Until you first open Explore, the Explore tab bounces gently with a note pointing to it. "How it works" (fee calculator, comparison with typical medias, steps and FAQ) is in the footer of the guide and How it works pages.
 
 ## 6. Explore — swipe like Reels
-- One card per screen. Swipe up for the next one (arrow keys on a laptop). A counter shows where you are.
+- One card per screen, with the top of the next card peeking below. Swipe up for it (arrow keys on a laptop). A counter shows where you are.
 - Two feeds: Tuitions and Tutors. Guardians only see the Tutors feed.
 - Tuition cards show class, medium, salary, area, schedule, tutor preference, subjects and a note — with Apply right on the card.
 - Tutor cards show the tutor's own advertisement poster, with Interested, Save, Share and Request.
@@ -59,6 +61,7 @@ When you open the link, you're asked who you want to be, and you start on Home. 
 ## 8. Tuition posts
 - Each post has: class, medium, institution, subjects, area and landmark, days per week, time, salary (range or negotiable), tutor preference, student gender, start date and notes.
 - Status: Open, Temporarily booked (a tutor is on trial; backups can still apply) or Booked.
+- Every post looks like a printed flyer, with a dashed tear-off strip that holds the Apply button.
 - Relayed posts are shared by a BUETian who couldn't take the tuition.
 - The details view also has Copy link (to share in groups) and Report (for fake posts or anyone asking for a fee).
 - Privacy: the exact address and phone number are never on the post.
@@ -108,7 +111,7 @@ Instead of designing a poster and posting it on Facebook, tutors build one here 
 - Activity also lists past tuitions with ratings, and tuitions you relayed to others.
 - About: bio, subjects and areas, "Open to tuitions" and "Show me to guardians" switches, ad insights, badges and reviews.
 ### Guardian
-- Tutors: every hired tutor with classes and payments, and a Rate tutor option.
+- Tutors: one tile per hired tutor with this month's classes and payment status, and one button to mark today's class held. Tap a tile for the full card: confirm classes, mark the salary paid, the shared class log and Rate tutor. You can rename it to whatever helps you remember.
 - Activity: classes held over 12 weeks and payments to tutors.
 - Posts: everything you have posted, with applicant counts.
 - About: your details. Your phone number stays hidden until you confirm a tutor.

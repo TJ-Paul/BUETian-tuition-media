@@ -56,6 +56,8 @@ The `.nojekyll` file tells Pages to serve the files as they are. All paths are r
 | Quick search and one-tap filter chips | Home |
 | Search alerts: save a search on the board, get notified when a new post matches | the bell on Search — saves the current search, or opens your saved alerts when you're not searching |
 | Role menu: switch role, profile, dashboard, messages, reset | Role button in the top-right |
+| **Bangla**: the whole interface in English or Bangla, with bilingual key headings | **বাং / EN** button in the header |
+| **Dark mode**: a chalkboard theme, remembered on the device | Account menu → *Dark mode* |
 | **Idea mode**: highlights features and explains them on hover or tap (off by default) | **Idea** button in the header |
 | Reset all demo data | Role menu or footer |
 | **Explore**: one tuition or tutor per screen, swipe up for the next (arrow keys on desktop); save, share, details and Apply/Request right on the card | Explore (centre tab on phones) |
